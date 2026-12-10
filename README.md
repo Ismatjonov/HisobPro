@@ -1,76 +1,76 @@
 # HisobPro
 
-HisobPro is being developed in stages. The first delivery focuses on Authentication, Business, Multi-Branch, Inventory, and POS. AI, Offline, and Mobile are deferred until these core flows are proven against a working database.
+HisobPro развивается поэтапно. Первая поставка ориентирована на аутентификацию, бизнесы, многофилиальность, складской учёт и POS. ИИ, офлайн-режим и мобильное приложение отложены до тех пор, пока основные процессы не будут проверены [...]
 
-## Current server capabilities
+## Текущие возможности сервера
 
-- ASP.NET Core Identity registration, email confirmation, login, password recovery, refresh tokens, and account profile/password changes.
-- Business creation, member join by expiring 8-digit invitation code, membership roles, and deactivation.
-- Branch creation, assignment of branch roles, and branch deactivation without deleting history. Each new business starts with a retail branch and a central warehouse.
-- Business product catalog and per-branch inventory balances, with append-only stock movements and stock transfers.
-- POS sale completion with server-calculated prices, payment validation, stock checks, SQL transactions, row-version concurrency, and idempotency keys.
-- Responsive POS, inventory, and finance screens at `/pos`, `/inventory`, and `/finance`, including branch access assignment, stock receipt/adjustment/transfer, expense entry and cancellation, and printable sale receipts.
+- Регистрация, подтверждение электронной почты, вход, восстановление пароля, обновляющие токены и изменение профиля/пароля через ASP.NET Core Identity.
+- Создание бизнеса, вступление участников по одноразовому 8-значному коду-приглашению с ограниченным сроком действия, роли участников и деактивация.
+- Создание филиалов, назначение ролей в филиалах и деактивация филиалов без удаления истории. Для каждого нового бизнеса создаются розничный филиал и центральный склад.
+- Каталог товаров бизнеса и остатки товаров по филиалам с журналом складских операций и возможностью перемещения товаров.
+- Завершение продаж в POS с расчётом цен на сервере, проверкой оплаты и остатков, SQL-транзакциями, оптимистической блокировкой по версии строки и ключами идемпотентности.
+- Адаптивные экраны POS, складского учёта и финансов по адресам `/pos`, `/inventory` и `/finance`, включая назначение доступа к филиалам, оприходование и корректировку товаров, перемещение запасов, ввод и аннулирование расходов, а также [...]
 
-The current delivery exposes these workflows as APIs. In Development, the app checks for and applies pending EF Core migrations when it starts. The first request to the database can take a little longer while schema updates finish; migration failures are written to the application output with the database error. In production, apply the reviewed SQL migration script before starting the new app version.
+Текущая поставка предоставляет эти процессы через API. В среде Development приложение при запуске проверяет и применяет ожидающие миграции EF Core. Первый запрос к базе данных может занять немного больше времени [...]
 
-## Development
+## Разработка
 
-The checked-in development connection string uses SQL Server LocalDB. Start SQL Server/LocalDB before launching the app. It applies pending migrations automatically in Development. To apply them manually instead, run:
+Добавленная в репозиторий строка подключения для разработки использует SQL Server LocalDB. Перед запуском приложения запустите SQL Server/LocalDB. В среде Development миграции применяются автоматически. Для ручного применения выполните:
 
 ```powershell
 dotnet ef database update --project src/HisobPro.Infrastructure/HisobPro.Infrastructure.csproj --startup-project src/HisobPro.Web/HisobPro.Web.csproj
 ```
 
-Run the end-to-end integration scenario with:
+Чтобы запустить сквозной интеграционный сценарий:
 
 ```powershell
 dotnet test tests/HisobPro.IntegrationTests/HisobPro.IntegrationTests.csproj
 ```
 
-The integration test requires SQL Server LocalDB. It creates a uniquely named temporary database, verifies it is using that database before writing, and drops it when the run ends.
+Для интеграционного теста требуется SQL Server LocalDB. Он создаёт временную базу данных с уникальным именем, перед записью проверяет, что используется именно эта база, а после завершения теста удаляет её.
 
-Build in restricted Windows environments with:
+Для сборки в ограниченных средах Windows используйте:
 
 ```powershell
 dotnet build HisobPro.slnx --no-restore -m:1 -nr:false -p:MSBuildEnableWorkloadResolver=false
 ```
 
-Registration and password reset emails are written to `src/HisobPro.Web/App_Data/dev-email-outbox/` in Development. Those files contain one-time links and are excluded from source control. Keep this folder private and delete old messages after use.
+В среде Development письма для регистрации и сброса пароля сохраняются в `src/HisobPro.Web/App_Data/dev-email-outbox/`. Эти файлы содержат одноразовые ссылки и исключены из системы контроля версий. Не передавайте эту почту третьим лицам [...]
 
-The migration checks existing product names/SKUs, business names, Identity IDs, duplicate memberships, and negative legacy stock before tightening columns or adding unique indexes. It creates a retail branch and central warehouse for each existing business, promotes the recorded owner membership, and copies legacy `Products.StockQuantity` into the retail branch with opening-movement records. The legacy column remains in place; live balances use `BranchInventories`. If a preflight check fails, fix the named data issue and rerun the migration.
+Миграция проверяет существующие названия товаров/SKU, названия компаний, Identity-ID, повторяющиеся членства и отрицательные остатки предыдущих записей, прежде чем ужесточать столбцы или добавлять уникальные индексы. Она создаёт розничный [...]
 
-## Authentication API
+## API аутентификации
 
-Identity routes are under `/api/auth`:
+Маршруты Identity находятся в `/api/auth`:
 
 - `POST /register`, `POST /login`, `POST /refresh`
 - `GET /confirmEmail`, `POST /resendConfirmationEmail`
 - `POST /forgotPassword`, `POST /resetPassword`
 - `GET /profile`, `PUT /profile`, `POST /profile/change-password`
 
-Email confirmation is required before login. Use a strong password that meets the configured Identity policy. Identity requests are rate-limited by client IP.
+Перед входом требуется подтверждение электронной почты. Используйте надёжный пароль, соответствующий настроенной политике Identity. Запросы Identity ограничены по скорости для каждого IP-клиента.
 
-## Core API flow
+## Основной поток работы через API
 
-1. Register at `/api/auth/register` and confirm the email using the local outbox message.
-2. Log in at `/api/auth/login`; use the returned bearer token in `Authorization: Bearer <token>`.
-3. Create a business with `POST /api/businesses`. The response includes its initial branch and an invitation code; the code is shown once and expires after two days.
-4. Manage branches at `/api/businesses/{businessId}/branches` and members at `/api/businesses/{businessId}/members`.
-5. Manage the business product catalog at `/api/businesses/{businessId}/products`.
-6. Receive or adjust stock at `/api/businesses/{businessId}/branches/{branchId}/inventory/receive` or `/adjust`. Use `/transfers` to move stock between branches.
-7. Complete a sale at `/api/businesses/{businessId}/branches/{branchId}/sales` and send a unique `Idempotency-Key` header. Send product IDs and quantities; the server reads the current prices and checks the stock.
-8. Create product categories at `/api/businesses/{businessId}/categories` after the category migration is applied.
-9. Record sale receipts and supplier payments from the Bank and Cash page. Sales and purchases may be paid in parts; the page shows the remaining amounts.
-10. View finance totals at `/api/businesses/{businessId}/finance/summary` and record/list/void expenses under `/api/businesses/{businessId}/finance/expenses`. The operating result subtracts recorded expenses from sales revenue; it is not net profit because cost of goods, tax, refunds, and unpaid balances are not included.
+1. Зарегистрируйтесь через `/api/auth/register` и подтвердите адрес электронной почты с помощью сообщения из локальной папки исходящих писем.
+2. Войдите через `/api/auth/login`; полученный bearer-токен передавайте в заголовке `Authorization: Bearer <token>`.
+3. Создайте бизнес через `POST /api/businesses`. В ответе будут указаны первоначальный филиал и код-приглашение; код показывается один раз и действителен два дня.
+4. Управляйте филиалами через `/api/businesses/{businessId}/branches` и участниками через `/api/businesses/{businessId}/members`.
+5. Управляйте каталогом товаров бизнеса через `/api/businesses/{businessId}/products`.
+6. Оприходуйте товары или скорректируйте остатки через `/api/businesses/{businessId}/branches/{branchId}/inventory/receive` или `/adjust`. Для перемещения товаров между филиалами используйте `/transfers`.
+7. Завершите продажу через `/api/businesses/{businessId}/branches/{branchId}/sales` и передайте уникальный заголовок `Idempotency-Key`. Укажите идентификаторы товаров и количества; сервер получает актуальные цены и [...]
+8. После применения миграции категорий создавайте категории товаров через `/api/businesses/{businessId}/categories`.
+9. Записывайте поступления от продаж и платежи поставщикам на странице «Bank and Cash». Продажи и закупки могут оплачиваться частями; на странице отображаются оставшиеся суммы.
+10. Просматривайте итоговые показатели финансов через `/api/businesses/{businessId}/finance/summary` и создавайте, просматривайте или аннулируйте расходы через `/api/businesses/{businessId}/finance/expenses`. Операционный результат рассчитывается путём вычитания учтённых расходов [...]
 
-## Production settings
+## Настройки для production
 
-Provide secrets through the hosting environment or a secret manager, not source control:
+Передавайте секреты через переменные среды хостинга или менеджер секретов, а не через систему контроля версий:
 
 - `ConnectionStrings__DefaultConnection`
-- `DataProtection__KeysDirectory` (persistent directory with restricted access)
-- `DataProtection__CertificatePath` and `DataProtection__CertificatePassword` (certificate used to encrypt the persisted Data Protection keys)
+- `DataProtection__KeysDirectory` (постоянный каталог с ограниченным доступом)
+- `DataProtection__CertificatePath` и `DataProtection__CertificatePassword` (сертификат для шифрования сохранённых ключей Data Protection)
 - `Email__SmtpHost`, `Email__SmtpPort`, `Email__Username`, `Email__Password`, `Email__FromAddress`, `Email__EnableSsl=true`
-- `ForwardedHeaders__KnownProxies__0` (and subsequent indices, if deployed behind a trusted reverse proxy)
+- `ForwardedHeaders__KnownProxies__0` (и последующие индексы, если приложение развернуто за доверенным обратным прокси)
 
-The app refuses to start outside Development when persistent, encrypted Data Protection keys or SMTP email settings are missing. Keep the key directory on durable storage with restricted access, and rotate/store the certificate password through the deployment platform's secret manager.
+Вне среды Development приложение откажется запускаться, если отсутствуют постоянные зашифрованные ключи Data Protection или настройки SMTP для электронной почты. Храните каталог ключей на надёжном постоянном накопителе с ограниченным доступом [...]
