@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "Товары";
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<div id="productsPage" class="products-page">
+    <section class="work-heading">
+        <div>
+            <p class="eyebrow">КАТАЛОГ И АССОРТИМЕНТ</p>
+            <h1>Товары</h1>
+            <p>Создайте карточку и начальный остаток. Остаток сразу появится на выбранном складе.</p>
+        </div>
+        <div class="work-heading-actions">
+            <label class="work-business">Бизнес<select id="productsBusiness"></select></label>
+            <button id="exportProducts" class="button secondary" type="button">Скачать CSV</button>
+            <button id="openProductForm" class="button primary" type="button">＋ Добавить товар</button>
+        </div>
+    </section>
+
+    <section id="productsLogin" class="work-empty hidden">
+        <h2>Войдите в аккаунт</h2>
+        <p>Каталог товаров доступен после входа.</p>
+        <a class="button primary" asp-controller="Pos" asp-action="Index">Перейти ко входу</a>
+    </section>
+    <section id="productsNoBusiness" class="work-empty hidden">
+        <h2>Сначала создайте бизнес</h2>
+        <p>После этого здесь можно будет вести каталог товаров и остатки.</p>
+        <a class="button primary" asp-controller="Pos" asp-action="Index">Открыть «Продажи и покупки»</a>
+    </section>
+
+    <div id="productsContent" class="hidden">
+        <p id="productsMessage" class="message" role="status"></p>
+        <section class="product-overview">
+            <article>
+                <span>Всего позиций</span>
+                <strong id="productMetricCount">0</strong>
+                <small>Активные товары</small>
+            </article>
+            <article>
+                <span>Категории</span>
+                <strong id="productMetricCategories">0</strong>
+                <small>В каталоге</small>
+            </article>
+            <article>
+                <span>Средняя цена продажи</span>
+                <strong id="productMetricAverage">0,00</strong>
+                <small id="productMetricCurrency">В валюте бизнеса</small>
+            </article>
+        </section>
+        <section id="productCreatePanel" class="product-create-panel hidden">
+            <div class="product-create-heading">
+                <span class="product-create-icon" aria-hidden="true">▦</span>
+                <div>
+                    <p class="eyebrow">НОВАЯ КАРТОЧКА</p>
+                    <h2>Добавить товар</h2>
+                    <p>Заполните сведения о товаре и, если нужно, его начальный остаток.</p>
+                </div>
+            </div>
+            <form id="productCreateForm" class="product-create-form">
+                <label class="product-create-field">Название<input id="productName" maxlength="200" placeholder="Например, Adidas или Nike" required /></label>
+                <label class="product-create-field">Артикул / SKU<input id="productSku" maxlength="64" placeholder="Например, ACC-001" required /></label>
+                <label class="product-create-field">Штрихкод<input id="productBarcode" maxlength="64" placeholder="Необязательно" /></label>
+                <label class="product-create-field">Категория
+                    <span class="product-category-control"><select id="productCategory"><option value="">Без категории</option></select><button id="addProductCategory" class="button quiet" type="button">Создать</button></span>
+                </label>
+                <div id="productCategoryForm" class="product-category-create hidden">
+                    <label class="product-create-field">Название категории<input id="newProductCategoryName" maxlength="100" placeholder="Например, Аксессуары" /></label>
+                    <button id="saveProductCategory" class="button secondary" type="button">Сохранить категорию</button>
+                    <button id="cancelProductCategory" class="button quiet" type="button">Отмена</button>
+                </div>
+                <label class="product-create-field">Закупочная цена<input id="productPurchasePrice" type="number" min="0" step="0.01" value="0" inputmode="decimal" required /></label>
+                <label class="product-create-field">Цена продажи<input id="productSalePrice" type="number" min="0" step="0.01" value="0" inputmode="decimal" required /></label>
+                <label class="product-create-field">Минимальный остаток<input id="productMinimumStock" type="number" min="0" step="0.001" value="0" inputmode="decimal" /></label>
+                <label class="product-create-field">Начальный склад<select id="productInitialBranch"><option value="">Не указывать</option></select></label>
+                <label class="product-create-field">Начальный остаток<input id="productInitialStock" type="number" min="0" step="0.001" value="0" inputmode="decimal" /><small>При количестве больше нуля товар сразу поступит на выбранный склад.</small></label>
+                <label class="product-create-field product-description-field">Описание<textarea id="productDescription" maxlength="2000" rows="2" placeholder="Короткое описание, характеристики"></textarea></label>
+                <div class="product-create-footer">
+                    <p>Начальный остаток будет записан в историю склада. Дальнейшие поступления и продажи оформляются в разделе «Продажи и покупки».</p>
+                    <div>
+                        <button id="cancelProductCreate" class="button quiet" type="button">Отмена</button><button id="saveProduct" class="button primary" type="submit">Сохранить товар</button>
+                    </div>
+                </div>
+                <p id="productCreateMessage" class="message" role="status"></p>
+            </form>
+        </section>
+
+        <section class="workspace-panel product-catalog-panel">
+            <div class="product-tools">
+                <label class="product-search">Поиск<input id="productSearch" type="search" placeholder="Название, артикул или штрихкод" /></label>
+                <label>Категория<select id="productFilterCategory"><option value="">Все категории</option></select></label>
+                <span id="productResultCount" class="work-muted">0 позиций</span>
+            </div>
+            <div class="workspace-table-wrap">
+                <table class="workspace-table product-table">
+                    <thead>
+                    <tr>
+                        <th>Товар</th><th>Категория</th><th>Артикул / SKU</th><th>Закупка</th><th>Продажа</th><th>Остаток</th><th>Наценка</th>
+                    </tr>
+                    </thead>
+                    <tbody id="productRows"></tbody>
+                </table>
+            </div>
+            <div id="productsEmpty" class="products-empty hidden"><span>▦</span><h2>Каталог пока пуст</h2><p>Добавьте первый товар, чтобы он появился здесь, в продажах и на складе.</p><button id="emptyAddProduct" class="button primary" type="button">＋ Добавить товар</button></div>
+        </section>
+    </div>
+</div>
+<script src="~/js/products.js" asp-append-version="true" defer></script>

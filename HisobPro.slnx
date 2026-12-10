@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HisobPro.Application/HisobPro.Application.csproj" />
+    <Project Path="src/HisobPro.Domain/HisobPro.Domain.csproj" />
+    <Project Path="src/HisobPro.Infrastructure/HisobPro.Infrastructure.csproj" />
+    <Project Path="src/HisobPro.Web/HisobPro.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HisobPro.IntegrationTests/HisobPro.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

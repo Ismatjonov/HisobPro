@@ -1,0 +1,131 @@
+@{
+    ViewData["Title"] = "Финансы";
+}
+
+<link rel="stylesheet" href="~/css/finance.css" asp-append-version="true" />
+<div class="finance-shell" id="financeApp">
+    <header class="finance-header">
+        <div>
+            <p class="finance-eyebrow">HISOBPRO · УЧЁТ</p>
+            <h1>Финансы</h1>
+            <p class="finance-muted">Сопоставляйте выручку, расходы и операционный результат по бизнесу и филиалам.</p>
+        </div>
+        <a class="finance-link" href="/bank-cash">Банк и касса</a>
+    </header>
+    <section id="financeLogin" class="finance-panel hidden" role="status">Для работы с финансами сначала <a href="/pos">войдите в аккаунт</a>.</section>
+
+    <section class="finance-panel finance-filters">
+        <label>
+            <span>Бизнес</span>
+            <select id="financeBusiness"></select>
+        </label>
+        <label>
+            <span>Филиал</span>
+            <select id="financeBranch"></select>
+        </label>
+        <label>
+            <span>С даты</span>
+            <input id="financeFrom" type="date" />
+        </label>
+        <label>
+            <span>По дату</span>
+            <input id="financeTo" type="date" />
+        </label>
+        <button id="refreshFinance" class="finance-button primary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+            Обновить
+        </button>
+    </section>
+    
+    <p id="financeMessage" class="finance-message" role="status"></p>
+    <section id="financeContent" class="hidden">
+        <div class="finance-metrics">
+            <article class="finance-card">
+                <span>Выручка</span>
+                <strong id="financeRevenue">—</strong>
+                <small id="financeSalesCount"></small>
+            </article>
+            <article class="finance-card">
+                <span>Расходы</span>
+                <strong id="financeExpenses">—</strong>
+                <small>Неотменённые расходы</small>
+            </article>
+            <article class="finance-card">
+                <span>Операционный результат</span>
+                <strong id="financeResult">—</strong>
+                <small>До себестоимости и налогов</small>
+            </article>
+        </div>
+        <div class="finance-analytics">
+            <section class="finance-panel">
+                <div class="finance-chart-heading">
+                    <div>
+                        <h2>Выручка и расходы</h2>
+                        <p>Динамика по выбранному периоду</p></div>
+                    <div class="finance-chart-legend">
+                        <span><i></i>Выручка</span>
+                        <span><i></i>Расходы</span>
+                    </div>
+                </div>
+                <div class="finance-chart-wrap">
+                    <svg id="financeTrendChart" viewBox="0 0 800 230" preserveAspectRatio="none" role="img" aria-label="График выручки и расходов"></svg>
+                </div>
+            </section>
+            <section class="finance-panel">
+                <div class="finance-chart-heading">
+                    <div>
+                        <h2>Расходы по категориям</h2>
+                        <p>Структура за период</p>
+                    </div>
+                </div>
+                <div class="finance-category-layout">
+                    <div id="financeExpenseDonut" class="finance-donut">
+                        <span id="financeExpenseDonutTotal"></span>
+                    </div>
+                    <div id="financeExpenseLegend" class="finance-category-legend"></div>
+                </div>
+            </section>
+        </div>
+        <p id="financeNote" class="finance-note"></p>
+        <div class="finance-columns">
+            <section class="finance-panel">
+                <h2>Добавить расход</h2>
+                <form id="expenseForm" class="expense-form">
+                    <label>Категория<input id="expenseCategory" maxlength="80" required placeholder="Например, аренда или доставка" /></label>
+                    <label>Описание<input id="expenseDescription" maxlength="500" required /></label>
+                    <label>Сумма<input id="expenseAmount" type="number" min="0.01" step="0.01" required /></label>
+                    <label>Оплата из<select id="expensePaymentMethod"><option value="Cash">Наличные</option><option value="Card">Банк / карта</option><option value="Transfer">Перевод</option></select></label>
+                    <label>Дата<input id="expenseDate" type="date" required /></label>
+                    <button class="finance-button primary" type="submit">Сохранить расход</button>
+                </form>
+            </section>
+            <section class="finance-panel">
+                <div class="finance-list-heading">
+                    <h2>Журнал расходов</h2>
+                    <span id="expenseCount" class="finance-muted"></span>
+                </div>
+                <div class="finance-table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Категория / описание</th>
+                            <th>Способ оплаты</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="expenseRows"></tbody>
+                    </table>
+                </div>
+                <div class="finance-pagination">
+                    <button id="expensePrevious" class="finance-button" type="button">Назад</button>
+                    <span id="expensePage"></span>
+                    <button id="expenseNext" class="finance-button" type="button">Далее</button>
+                </div>
+            </section>
+        </div>
+    </section>
+</div>
+<script src="~/js/finance.js" asp-append-version="true" defer></script>

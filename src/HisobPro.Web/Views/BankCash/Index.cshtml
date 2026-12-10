@@ -1,0 +1,107 @@
+@{ ViewData["Title"] = "Банк и касса"; }
+<link rel="stylesheet" href="~/css/finance.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<section class="work-heading">
+    
+    <div>
+        <p class="eyebrow">ДВИЖЕНИЕ ДЕНЕГ</p>
+        <h1>Банк и касса</h1>
+        <p>Поступления от продаж, платежи поставщикам и остаток закупок к оплате.</p>
+    </div>
+    <a class="button primary" asp-controller="Pos" asp-action="Index">Продажи и покупки</a>
+</section>
+<section id="cashflowLogin" class="work-empty hidden">
+    <h2>Войдите в аккаунт</h2>
+    <p>Чтобы посмотреть движение денег, войдите в HisobPro.</p>
+    <a class="button primary" asp-controller="Pos" asp-action="Index">Перейти ко входу</a>
+</section>
+<section class="workspace-panel cashflow-filters">
+    <label>Бизнес<select id="cashflowBusiness"></select></label><label>Филиал<select id="cashflowBranch"></select></label>
+    <label>С даты<input id="cashflowFrom" type="date"/></label><label>По дату<input id="cashflowTo" type="date"/></label>
+    <button id="refreshCashflow" class="button primary" type="button">Обновить</button>
+</section>
+<p id="cashflowMessage" class="message" role="status"></p>
+<div id="cashflowContent" class="hidden">
+    <section class="cashflow-metrics" aria-label="Баланс и движение денег">
+        <article class="balance-total">
+            <span>Общий баланс</span>
+            <strong id="cashflowBalanceTotal">—</strong>
+            <small>По всем записанным операциям</small>
+        </article>
+        <article class="balance-bank">
+            <span>На банковском счёте</span>
+            <strong id="cashflowBalanceBank">—</strong>
+            <small>Карта и переводы</small>
+        </article>
+        <article class="balance-cash">
+            <span>В кассе</span>
+            <strong id="cashflowBalanceCash">—</strong>
+            <small>Наличные операции</small>
+        </article>
+        <article>
+            <span>Получено за период</span>
+            <strong id="cashflowIncoming">—</strong>
+            <small>Поступления по продажам</small>
+        </article>
+        <article>
+            <span>Оплачено за период</span>
+            <strong id="cashflowOutgoing">—</strong>
+            <small>Закупки и расходы</small>
+        </article>
+        <article>
+            <span>Дебиторская задолженность</span>
+            <strong id="cashflowSalesDue">—</strong>
+            <small id="cashflowSalesDueCount">—</small>
+        </article>
+        <article>
+            <span>К оплате поставщикам</span>
+            <strong id="cashflowDue">—</strong>
+            <small id="cashflowDueCount">—</small>
+        </article>
+    </section>
+    <section class="cashflow-columns">
+        <div class="cashflow-actions">
+            <section class="workspace-panel cashflow-payment-panel">
+                <div class="cashflow-title">
+                    <div>
+                        <h2>Принять оплату</h2>
+                        <p>Получите полную сумму или часть оплаты по продаже.</p>
+                    </div>
+                    <span class="cashflow-symbol">↙</span>
+                </div>
+                <form id="salePaymentForm" class="cashflow-form">
+                    <label>Продажа<select id="cashflowSale" required></select></label><label>Получено сейчас<input id="cashflowSaleAmount" type="number" min="0.01" step="0.01" required/></label><label>Способ поступления<select id="cashflowSaleMethod"><option value="Cash">Наличные</option><option value="Card">Банк / карта</option><option value="Transfer">Перевод</option></select></label><button id="cashflowReceiveButton" class="button primary" type="submit">Записать поступление</button>
+                </form>
+            </section>
+            <section class="workspace-panel cashflow-payment-panel">
+                <div class="cashflow-title">
+                    <div>
+                        <h2>Оплатить закупку</h2>
+                        <p>Зафиксируйте оплату полностью или частично.</p>
+                    </div>
+                    <span class="cashflow-symbol">↗</span>
+                </div>
+                <form id="purchasePaymentForm" class="cashflow-form">
+                    <label>Закупка<select id="cashflowPurchase" required></select></label><label>Сумма оплаты<input id="cashflowAmount" type="number" min="0.01" step="0.01" required/></label><label>Способ оплаты<select id="cashflowMethod"><option value="Cash">Наличные</option><option value="Card">Банк / карта</option><option value="Transfer">Перевод</option></select></label><button id="cashflowPayButton" class="button primary" type="submit">Записать оплату</button>
+                </form>
+            </section>
+        </div>
+        <section class="workspace-panel cashflow-entries">
+            <div class="cashflow-title">
+                <div>
+                    <h2>История операций</h2>
+                    <p>Поступления и выплаты за выбранный период, с видом оплаты и основанием.</p></div><span id="cashflowRowsCount" class="cashflow-count"></span></div>
+            <div class="workspace-table-wrap">
+                <table class="workspace-table cashflow-history-table">
+                    <thead>
+                    <tr>
+                        <th>Дата и время</th><th>Операция</th><th>Основание</th><th>Канал</th><th class="cashflow-amount-heading">Сумма</th>
+                    </tr>
+                    </thead>
+                    <tbody id="cashflowRows"></tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</div>
+<script src="~/js/bank-cash.js" asp-append-version="true" defer></script>

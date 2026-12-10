@@ -1,0 +1,71 @@
+@{ ViewData["Title"] = "Сотрудники"; }
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<section class="work-heading">
+    <div>
+        <p class="eyebrow">КОМАНДА И ДОСТУП</p>
+        <h1>Сотрудники</h1>
+        <p>Управляйте доступом команды к бизнесу и филиалам.</p></div><label class="work-business">Бизнес<select id="employeeBusiness"></select></label>
+</section>
+<section id="employeeLogin" class="work-empty hidden">
+    <h2>Войдите в аккаунт</h2>
+    <p>Список команды доступен после входа.</p><a class="button primary" asp-controller="Pos" asp-action="Index">Перейти ко входу</a>
+</section>
+<section id="employeeContent" class="hidden">
+    <div class="employee-toolbar">
+        <div>
+            <h2>Команда</h2>
+            <p id="employeeSummary">Участники бизнеса</p>
+        </div>
+        <button id="refreshInvite" class="button primary" type="button">Создать код приглашения</button>
+    </div>
+    <div id="inviteResult" class="invite-result hidden" role="status">
+        <div>
+            <span>Код приглашения</span>
+            <strong id="inviteCode"></strong>
+            <small id="inviteExpires"></small>
+        </div>
+        <button id="copyInvite" class="button secondary" type="button">Скопировать</button>
+    </div>
+    <section id="employeeCreatePanel" class="employee-create-panel hidden">
+        <div class="employee-create-heading">
+            <span class="employee-create-icon" aria-hidden="true">＋</span>
+            <div>
+                <p class="eyebrow">НОВЫЙ УЧАСТНИК</p>
+                <h2>Добавить сотрудника</h2>
+                <p>Укажите данные и доступ. Сотрудник сможет войти сразу после создания.</p>
+            </div>
+        </div>
+        <form id="employeeCreateForm" class="employee-create-form">
+            <label class="employee-field">Имя и фамилия<input id="newEmployeeName" maxlength="160" autocomplete="name" placeholder="Например, Али Каримов" required /></label>
+            <label class="employee-field">Электронная почта<input id="newEmployeeEmail" type="email" maxlength="256" autocomplete="email" placeholder="name@example.com" required /></label>
+            <label class="employee-field employee-password-field">Временный пароль<input id="newEmployeePassword" type="password" autocomplete="new-password" minlength="8" placeholder="Не менее 8 символов" required /><small>Попросите сотрудника заменить его в профиле.</small></label>
+            <label class="employee-field">Роль<select id="newEmployeeRole"><option value="2">Сотрудник</option><option value="4">Бухгалтер</option><option value="5">Менеджер</option></select></label>
+            <label class="employee-field">Филиал<select id="newEmployeeBranch"><option value="">Без филиала</option></select></label>
+            <label class="employee-field">Доступ в филиале<select id="newEmployeeBranchRole"><option value="2">Кассир</option><option value="3">Кладовщик</option><option value="4">Оператор продаж</option><option value="1">Руководитель филиала</option></select></label>
+            <div class="employee-form-footer">
+                <p>Доступ можно изменить позже в списке команды.</p>
+                <button class="button primary employee-submit" type="submit">Создать сотрудника</button>
+            </div>
+        </form>
+        <p id="employeeCreateMessage" class="message" role="status"></p>
+    </section>
+    <p id="employeeMessage" class="message" role="status"></p>
+    <section class="workspace-panel">
+        <div class="workspace-table-wrap">
+            <table class="workspace-table">
+                <thead>
+                    <tr>
+                        <th>Сотрудник</th>
+                        <th>Роль в бизнесе</th>
+                        <th>Статус</th>
+                        <th>Дата добавления</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeRows"></tbody>
+            </table>
+        </div>
+    </section>
+    <p class="workspace-note">Можно добавить человека через форму выше или создать код приглашения для самостоятельной регистрации.</p>
+</section>
+<script src="~/js/employees.js" asp-append-version="true" defer></script>

@@ -1,0 +1,4 @@
+**/bin/
+**/obj/
+src/HisobPro.Web/App_Data/dev-email-outbox/
+src/HisobPro.Web/App_Data/data-protection-keys/

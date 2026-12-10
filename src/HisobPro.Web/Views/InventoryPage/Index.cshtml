@@ -1,0 +1,143 @@
+@{
+    ViewData["Title"] = "Склад";
+}
+
+<link rel="stylesheet" href="~/css/pos.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/inventory.css" asp-append-version="true" />
+<div class="inventory-shell">
+    <header class="inventory-header">
+        <div><p class="eyebrow">HISOBPRO · ЗАПАСЫ</p><h1>Остатки и операции</h1><p class="muted">Выберите филиал, чтобы проверить остатки. Поступления и перемещения сохраняются в истории.</p></div>
+        <a class="button secondary" asp-controller="Pos" asp-action="Index">Открыть кассу</a>
+    </header>
+    <section class="inventory-panel">
+        <details id="branchAdmin" class="branch-admin hidden">
+            <summary>Управление филиалами и доступом</summary>
+            <div class="inventory-actions admin-actions">
+                <form id="branchForm" class="inventory-form">
+                    <h2>Новый филиал</h2>
+                    <label class="field">Название<input id="branchName" maxlength="160" required /></label>
+                    <label class="field">Тип
+                        <select id="branchType"><option value="1">Торговая точка</option><option value="2">Склад</option><option value="3">Центральный склад</option></select>
+                    </label>
+                    <label class="field">Адрес<input id="branchAddress" maxlength="300" /></label>
+                    <label class="field">Телефон<input id="branchPhone" maxlength="32" /></label>
+                    <button class="button primary" type="submit">Создать филиал</button>
+                </form>
+                <form id="memberAssignForm" class="inventory-form">
+                    <h2>Назначить сотрудника</h2>
+                    <label class="field">Филиал<select id="memberBranch" required></select></label>
+                    <label class="field">Сотрудник<select id="memberUser" required></select></label>
+                    <label class="field">Роль
+                        <select id="memberBranchRole"><option value="1">Руководитель филиала</option><option value="2">Кассир</option><option value="3">Кладовщик</option><option value="4">Оператор продаж</option></select>
+                    </label>
+                    <button class="button secondary" type="submit">Назначить роль</button>
+                </form>
+                <form id="deactivateBranchForm" class="inventory-form">
+                    <h2>Деактивировать филиал</h2>
+                    <label class="field">Филиал<select id="deactivateBranch" required></select></label>
+                    <p class="muted">История операций останется в системе; новые операции будут закрыты.</p>
+                    <button class="button danger" type="submit">Деактивировать</button>
+                </form>
+            </div>
+        </details>
+        <div class="inventory-selectors">
+            <label class="field">Бизнес<select id="inventoryBusiness"></select></label>
+            <label class="field">Филиал / склад<select id="inventoryBranch"></select></label>
+        </div>
+        <p id="inventoryMessage" class="message" role="status">Загрузка…</p>
+        <a id="inventoryLogin" class="button primary hidden" asp-controller="Pos" asp-action="Index">Войти</a>
+        <div id="inventoryContent" class="hidden">
+            <p id="inventoryReadOnly" class="muted hidden">У вас есть право просмотра. Для изменения запасов обратитесь к руководителю филиала.</p>
+            <div class="inventory-actions">
+                <section class="inventory-overview" aria-label="Сводка склада">
+                    <article class="stat stat--sku">
+                        <div class="stat__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.5L12 12l8.7-4.5M12 12v9"/></svg>
+                        </div>
+                        <span class="stat__label">Товары в каталоге</span>
+                        <strong class="stat__value" id="inventorySkuCount">—</strong>
+                        <small class="stat__hint">Активные позиции</small>
+                    </article>
+
+                    <article class="stat stat--units">
+                        <div class="stat__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg>
+                        </div>
+                        <span class="stat__label">Единиц на складе</span>
+                        <strong class="stat__value" id="inventoryUnitCount">—</strong>
+                        <small class="stat__hint">Текущий остаток филиала</small>
+                    </article>
+
+                    <article class="stat stat--low">
+                        <div class="stat__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>
+                        </div>
+                        <span class="stat__label">Ниже минимума</span>
+                        <strong class="stat__value" id="inventoryLowCount">—</strong>
+                        <small class="stat__hint">Требуют внимания</small>
+                    </article>
+                </section>
+                <form id="receiveForm" class="inventory-form">
+                    <h2>Поступление</h2>
+                    <label class="field">Товар<select id="receiveProduct" required></select></label>
+                    <label class="field">Количество<input id="receiveQuantity" type="number" min="0.001" step="0.001" required/></label>
+                    <label class="field">Документ / ссылка<input id="receiveReference" maxlength="160" required/></label>
+                    <button class="button primary" type="submit">Зачислить на склад</button>
+                </form>
+                <form id="adjustForm" class="inventory-form">
+                    <h2>Корректировка</h2>
+                    <label class="field">Товар<select id="adjustProduct" required></select></label>
+                    <label class="field">Изменение количества<input id="adjustDelta" type="number" step="0.001" required placeholder="Например, −2 или 5"/></label>
+                    <label class="field">Причина<input id="adjustReference" maxlength="160" required/></label>
+                    <button class="button secondary" type="submit">Записать корректировку</button>
+                </form>
+                <form id="transferForm" class="inventory-form">
+                    <h2>Перемещение</h2>
+                    <label class="field">Товар<select id="transferProduct" required></select></label>
+                    <label class="field">В филиал<select id="transferTarget" required></select></label>
+                    <label class="field">Количество<input id="transferQuantity" type="number" min="0.001" step="0.001" required/></label>
+                    <button class="button secondary" type="submit">Переместить</button>
+                </form>
+            </div>
+            <section class="stock-section">
+                <div class="section-heading">
+                    <h2>Текущий остаток</h2>
+                    <input id="stockSearch" type="search" placeholder="Найти товар" /></div>
+                <div class="table-scroll">
+                    <table class="stock-table">
+                        <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>SKU</th>
+                            <th>Штрихкод</th>
+                            <th>Остаток</th>
+                            <th>Минимум</th>
+                            <th>Состояние</th>
+                        </tr>
+                        </thead>
+                        <tbody id="stockRows"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="stock-section">
+                <div class="section-heading">
+                    <h2>Последние движения</h2>
+                </div>
+                <div class="table-scroll">
+                    <table class="stock-table">
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Товар</th>
+                                <th>Тип</th>
+                                <th>Количество</th>
+                                <th>Основание</th>
+                            </tr>
+                        </thead><tbody id="movementRows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </section>
+</div>
+<script src="~/js/inventory.js" asp-append-version="true" defer></script>

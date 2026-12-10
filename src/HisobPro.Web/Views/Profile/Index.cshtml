@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Профиль";
+}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">НАСТРОЙКИ РАБОЧЕГО ПРОСТРАНСТВА</p>
+        <h1>Профиль</h1>
+        <p>Ваши данные и информация о бизнесе.</p>
+    </div>
+</section>
+<p id="profileMessage" class="message" role="status"></p>
+<div class="profile-grid">
+    <section class="profile-panel">
+        <div class="profile-panel-heading">
+            <span class="profile-large-avatar" id="profileInitials">HP</span>
+            <div>
+                <h2>Личные данные</h2>
+                <p>Имя будет отображаться в приложении.</p>
+            </div>
+        </div>
+        <form id="accountProfileForm" class="profile-form">
+            <label>Имя и фамилия<input id="profileName" maxlength="160" required/></label>
+            <label>Электронная почта<input id="profileEmail" type="email" readonly/></label>
+            <div class="align-content-between">
+                <button class="button primary" type="submit">Сохранить профиль</button>
+                <button id="logoutBtn" class="button" style="background: #8e1a1a; padding: 10px; color: #ffffff;">Выйти из аккаунта</button>
+            </div>
+        </form>
+        <div class="profile-password-divider"></div>
+        <br>
+        <h2>Сменить пароль</h2>
+        <form id="profilePasswordForm" class="profile-form profile-password-form"><label>Текущий пароль<input id="profileCurrentPassword" type="password" autocomplete="current-password" required/></label><label>Новый пароль<input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" required/></label><label>Повторите новый пароль<input id="profileConfirmPassword" type="password" autocomplete="new-password" minlength="8" required/></label><button class="button secondary" type="submit">Обновить пароль</button></form>
+    </section>
+    <section class="profile-panel">
+        <div class="profile-panel-heading">
+            <span class="profile-large-avatar business-avatar">B</span>
+            <div>
+                <h2>Данные бизнеса</h2>
+                <p>Выберите бизнес и обновите его контактную информацию.</p>
+            </div>
+        </div>
+        <label class="profile-select">Бизнес<select id="profileBusiness"></select></label>
+        <form id="businessProfileForm" class="profile-form">
+            <label>Название бизнеса<input id="businessProfileName" maxlength="160" required/></label><label>Телефон<input id="businessProfilePhone" maxlength="32"/></label><label>Адрес<input id="businessProfileAddress" maxlength="300"/></label><label>Валюта<select id="businessProfileCurrency"><option value="TJS">TJS · сомони</option><option value="RUB">RUB · рубль</option><option value="USD">USD · доллар</option></select></label><button class="button primary" id="saveBusinessProfile" type="submit">Сохранить бизнес</button>
+        </form>
+    </section>
+</div>
+<script src="~/js/profile.js" asp-append-version="true" defer></script>

@@ -1,0 +1,167 @@
+@{
+    ViewData["Title"] = "Обзор";
+}
+<section class="dashboard-heading">
+    <div>
+        <p class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</p>
+        <h1 id="dashboardGreeting">Добро пожаловать в HisobPro</h1>
+        <p>Продажи, закупки, расходы и состояние бизнеса за последние 30 дней.</p>
+    </div>
+    <div class="dashboard-actions">
+        <label>
+            Бизнес<select id="dashboardBusiness" aria-label="Выберите бизнес"></select>
+        </label>
+        <a class="button primary" asp-controller="Pos" asp-action="Index">Новая операция</a>
+    </div>
+</section>
+<section id="dashboardLogin" class="dashboard-empty hidden">
+    <span class="empty-mark">H</span>
+    <h2>Войдите, чтобы увидеть показатели</h2>
+    <p>После входа здесь появятся продажи, закупки и данные вашего бизнеса.</p>
+    <a class="button primary" asp-controller="Pos" asp-action="Index">Войти или создать аккаунт</a>
+</section>
+<section id="dashboardEmpty" class="dashboard-empty hidden">
+    <span class="empty-mark">↗</span>
+    <h2>Создайте бизнес, чтобы начать</h2>
+    <p>Добавьте бизнес через раздел продаж — здесь будут его показатели.</p>
+    <a class="button primary" asp-controller="Pos" asp-action="Index">Настроить бизнес</a>
+</section>
+<p id="dashboardMessage" class="message" role="status"></p>
+<div id="dashboardContent" class="hidden">
+    <section class="dashboard-metrics">
+        <article class="metric-card metric-sales">
+            <span class="metric-label">
+                <i></i>Выручка
+            </span>
+            <strong id="dashSales">—</strong>
+            <small id="dashSalesCount">—</small>
+        </article>
+        <article class="metric-card metric-purchases">
+            <span class="metric-label">
+                <i></i>Закупки
+            </span>
+            <strong id="dashPurchases">—</strong>
+            <small>За последние 30 дней</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-label">
+                <i class="dot-expenses"></i>Расходы
+            </span>
+            <strong id="dashExpenses">—</strong>
+            <small>Без отменённых расходов</small>
+        </article>
+        <article class="metric-card metric-result">
+            <span class="metric-label">
+                <i class="dot-result"></i>Результат
+            </span>
+            <strong id="dashResult">—</strong>
+            <small>Выручка минус учтённые расходы</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-label">
+                <i class="dot-products"></i>Товары
+            </span>
+            <strong id="dashProducts">—</strong>
+            <small>В активном каталоге</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-label">
+                <i class="dot-branches"></i>Филиалы
+            </span>
+            <strong id="dashBranches">—</strong>
+            <small>Активные точки и склады</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-label">
+                <i class="dot-employees"></i>Сотрудники
+            </span>
+            <strong id="dashEmployees">—</strong>
+            <small>Активные участники</small>
+        </article>
+        <article class="metric-card metric-lowstock">
+            <span class="metric-label">
+                <i class="dot-lowstock"></i>Низкий остаток
+            </span>
+            <strong id="dashLowStock">—</strong>
+            <small>Позиции требуют внимания</small>
+        </article>
+    </section>
+    <section class="dashboard-chart-panel">
+        <div class="chart-heading">
+            <div>
+                <h2>Динамика денежных потоков</h2>
+                <p>По дням за последние 30 дней</p></div>
+            <div class="chart-legend">
+                <span>
+                    <i></i>Продажи
+                </span>
+                <span>
+                    <i></i>Закупки
+                </span>
+                <span>
+                    <i></i>Расходы
+                </span>
+            </div></div>
+        <div class="chart-wrap"><svg id="dashboardChart" viewBox="0 0 900 290" role="img" aria-label="Диаграмма продаж, закупок и расходов за последние 30 дней" preserveAspectRatio="none"></svg></div>
+        <p id="purchaseEstimateNote" class="chart-note"></p>
+    </section>
+    <section class="dashboard-analytics">
+        <article class="dashboard-chart-panel">
+            <div class="chart-heading">
+                <div>
+                    <h2>Топ товаров</h2>
+                    <p>По сумме продаж</p></div></div>
+            <div id="topProductsChart" class="dashboard-bars"></div>
+        </article>
+        <article class="dashboard-chart-panel">
+            <div class="chart-heading">
+                <div>
+                    <h2>Расходы по категориям</h2>
+                    <p>Структура за 30 дней</p></div></div>
+            <div class="category-chart-layout">
+                <div id="expenseDonut" class="expense-donut"><span id="expenseDonutTotal"></span></div>
+                <div id="expenseCategoryLegend" class="dashboard-legend"></div></div>
+        </article>
+        <article class="dashboard-chart-panel">
+            <div class="chart-heading">
+                <div>
+                    <h2>Выручка по филиалам</h2>
+                    <p>Сравнение точек</p></div></div>
+            <div id="branchRevenueChart" class="dashboard-bars"></div>
+        </article>
+        <article class="dashboard-chart-panel">
+            <div class="chart-heading">
+                <div>
+                    <h2>Нужно пополнить</h2>
+                    <p>Остаток не выше минимума</p></div><a asp-controller="InventoryPage" asp-action="Index">Открыть склад</a></div>
+            <div id="lowStockList" class="low-stock-list"></div>
+        </article>
+    </section>
+    <p class="dashboard-footnote">Операционный результат не учитывает себестоимость продаж и налоги. Закупки оцениваются по текущей закупочной цене товара.</p>
+    <section class="dashboard-shortcuts">
+        <a class="shortcut-card" asp-controller="InventoryPage" asp-action="Index">
+            <span>▦</span>
+            <div>
+                <strong>Склад</strong><small>Остатки и поступления</small>
+            </div>
+            <b>→</b>
+        </a>
+        <a class="shortcut-card" asp-controller="FinancePage" asp-action="Index">
+            <span>↗</span>
+            <div>
+                <strong>Финансы</strong>
+                <small>Доходы и расходы</small>
+            </div>
+            <b>→</b>
+        </a>
+        <a class="shortcut-card" asp-controller="Profile" asp-action="Index">
+            <span>◎</span>
+            <div>
+                <strong>Профиль</strong>
+                <small>Ваши данные и бизнес</small>
+            </div>
+            <b>→</b>
+        </a>
+    </section>
+</div>
+<script src="~/js/dashboard.js" asp-append-version="true" defer></script>

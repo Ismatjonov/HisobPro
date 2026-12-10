@@ -1,0 +1,209 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@{
+    ViewData["Title"] = "Продажи и покупки";
+    var requireEmailConfirmation = !HostEnvironment.IsDevelopment();
+    var minimumPasswordLength = requireEmailConfirmation ? 10 : 8;
+}
+
+<link rel="stylesheet" href="~/css/pos.css" asp-append-version="true" />
+<div class="pos-shell" id="posApp" data-require-email-confirmation="@requireEmailConfirmation.ToString().ToLowerInvariant()">
+    <div id="inviteNotice" class="invite-notice hidden" role="status"></div>
+    <section class="pos-header">
+        <div>
+            <p class="eyebrow">HISOBPRO · ПРОДАЖИ</p>
+            <h1>Продажи и покупки</h1>
+            <p class="muted">Оформляйте продажи и закупки товаров в едином каталоге. Все складские движения сохраняются автоматически.</p>
+        </div>
+        <div class="account-tools">
+            <div id="accountState" class="account-state">Войдите, чтобы начать</div>
+            <button id="logoutBtn" class="button quiet hidden" type="button">Выйти</button>
+        </div>
+    </section>
+
+    <section id="authPanel" class="pos-panel auth-panel">
+        <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+            <button type="button" class="auth-tab active" id="loginTab">Вход</button>
+            <button type="button" class="auth-tab" id="registerTab">Создать аккаунт</button>
+        </div>
+        <form id="authForm" class="auth-form">
+            <label id="fullNameWrap" class="field hidden">Имя
+                <input id="fullName" autocomplete="name" maxlength="160" />
+            </label>
+            <label class="field">Электронная почта
+                <input id="email" type="email" autocomplete="email" required maxlength="256" />
+            </label>
+            <label class="field">Пароль
+                <input id="password" type="password" autocomplete="current-password" required minlength="@minimumPasswordLength" />
+                <small class="field-hint">@(requireEmailConfirmation ? "От 10 символов: буквы разного регистра, цифра и спецсимвол." : "В локальной версии достаточно 8 символов. Подтверждать почту не нужно.")</small>
+            </label>
+            <button class="button primary" id="authSubmit" type="submit">Войти</button>
+        </form>
+        <p id="authMessage" class="message" role="status"></p>
+    </section>
+
+    <details id="joinBusinessPanel" class="pos-panel join-business hidden">
+        <summary>Присоединиться к бизнесу по приглашению</summary>
+        <form id="joinBusinessForm" class="inline-form">
+            <label class="field">ID бизнеса<input id="joinBusinessId" required /></label>
+            <label class="field">Код приглашения<input id="joinInviteCode" inputmode="numeric" maxlength="8" required /></label>
+            <button class="button secondary" type="submit">Присоединиться</button>
+        </form>
+    </details>
+
+    <section id="businessSetup" class="pos-panel hidden">
+        <h2>Создать бизнес</h2>
+        <p class="muted">Создайте рабочее пространство. Будет добавлен главный филиал.</p>
+        <form id="businessForm" class="inline-form">
+            <label class="field">Название бизнеса<input id="businessName" maxlength="160" required /></label>
+            <label class="field">Валюта
+                <select id="businessCurrency"><option value="TJS">TJS · сомони</option><option value="RUB">RUB · рубль</option><option value="USD">USD · доллар</option></select>
+            </label>
+            <button class="button primary" type="submit">Создать бизнес</button>
+        </form>
+        <p id="businessMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="posWorkspace" class="pos-workspace hidden">
+        <div class="trade-tabs" role="tablist" aria-label="Операции с товарами">
+            <button id="salesModeTab" class="trade-tab active" type="button" role="tab" aria-selected="true">Продажа</button>
+            <button id="purchaseModeTab" class="trade-tab hidden" type="button" role="tab" aria-selected="false">Закупка</button>
+        </div>
+        <div class="pos-toolbar pos-panel">
+            <label class="field">Бизнес<select id="businessSelect"></select></label>
+            <label class="field">Филиал<select id="branchSelect"></select></label>
+            <label class="field search-field">Поиск товара<input id="productSearch" type="search" placeholder="Название, SKU или штрихкод" /></label>
+        </div>
+        <div id="salesWorkspace">
+        <div class="pos-columns">
+            <section class="pos-panel catalog-panel">
+                <div class="section-heading"><h2>Товары</h2><div class="heading-actions"><span id="productCount" class="muted"></span><button id="toggleProductForm" class="button secondary hidden" type="button">Новый товар</button></div></div>
+                <form id="productForm" class="product-form hidden">
+                    <label class="field">Название<input id="productName" maxlength="200" required /></label>
+                    <label class="field">SKU<input id="productSku" maxlength="64" required /></label>
+                    <label class="field">Штрихкод<input id="productBarcode" maxlength="64" /></label>
+                    <div class="field category-field"><label for="productCategory">Категория</label><div class="category-picker"><select id="productCategory"><option value="">Без категории</option></select><button id="addCategoryButton" class="button quiet" type="button">＋ Создать</button></div></div>
+                    <div id="categoryForm" class="category-create-form hidden"><label class="field">Название категории<input id="newCategoryName" maxlength="100" required /></label><button id="saveCategory" class="button secondary" type="button">Добавить категорию</button><button id="cancelCategory" class="button quiet" type="button">Отмена</button></div>
+                    <label class="field">Закупочная цена<input id="purchasePrice" type="number" min="0" step="0.01" required /></label>
+                    <label class="field">Цена продажи<input id="salePrice" type="number" min="0" step="0.01" required /></label>
+                    <label class="field">Минимальный остаток<input id="minimumStock" type="number" min="0" step="0.001" value="0" /></label>
+                    <label class="field">Начальный остаток<input id="initialStock" type="number" min="0" step="0.001" value="0" /></label>
+                    <div class="product-form-actions">
+                        <button class="button primary" type="submit">Сохранить товар</button>
+                        <button id="cancelProductForm" class="button quiet" type="button">Отмена</button>
+                    </div>
+                    <p id="productFormMessage" class="message" role="status"></p>
+                </form>
+                <div id="productGrid" class="product-grid"></div>
+                <p id="catalogMessage" class="message" role="status"></p>
+            </section>
+            <aside class="pos-panel cart-panel">
+                <div class="section-heading">
+                    <h2>Корзина</h2>
+                    <button id="clearCart" class="button quiet" type="button">Очистить</button>
+                </div>
+                <div id="cartItems" class="cart-items">
+                    <p class="muted">Добавьте товары из каталога.</p>
+                </div>
+                <label class="field">Скидка
+                    <input id="discount" type="number" min="0" step="0.01" value="0" inputmode="decimal" />
+                </label>
+                <div class="total-row">
+                    <span>Итого</span>
+                    <strong id="saleTotal">0.00 TJS</strong>
+                </div>
+                <label class="field">Оплата
+                    <select id="paymentMethod"><option value="Cash">Наличные</option><option value="Card">Карта</option><option value="Transfer">Перевод</option></select>
+                </label>
+                <label class="field">Получено сейчас<input id="salePaymentAmount" type="number" min="0" step="0.01" value="0" inputmode="decimal" /></label>
+                <p class="muted payment-hint">Можно оставить часть суммы к получению. Остаток появится в разделе «Банк и касса».</p>
+                <button id="completeSale" class="button primary checkout" type="button" disabled>Завершить продажу</button>
+                <p id="saleMessage" class="message" role="status"></p>
+            </aside>
+        </div>
+        </div>
+        <section id="purchaseWorkspace" class="purchase-workspace hidden">
+            <div class="purchase-intro">
+                <div>
+                    <p class="eyebrow">ПОСТУПЛЕНИЕ ТОВАРОВ</p>
+                    <h2>Новая закупка</h2>
+                    <p class="muted">После сохранения товары поступят на выбранный склад. Оплату закупки можно внести отдельно в разделе «Банк и касса».</p>
+                </div>
+            </div>
+            <div class="purchase-columns">
+                <section class="pos-panel purchase-form-panel">
+                    <form id="purchaseForm">
+                        <div class="purchase-meta">
+                            <label class="field">
+                                Поставщик<input id="purchaseSupplier" maxlength="160" placeholder="Название поставщика"/>
+                            </label>
+                            <label class="field">
+                                Номер документа<input id="purchaseInvoice" maxlength="64" placeholder="Накладная или счёт"/>
+                            </label>
+                        </div>
+                        <div class="purchase-lines-heading">
+                            <h3>Состав закупки</h3>
+                            <button id="addPurchaseLine" class="button secondary" type="button">＋ Добавить товар</button>
+                        </div>
+                        <div id="purchaseLines" class="purchase-lines"></div>
+                        <div class="purchase-total">
+                            <span>Итого закупка</span>
+                            <strong id="purchaseTotal">0,00 TJS</strong>
+                        </div>
+                        <button id="savePurchase" class="button primary" type="submit">Сохранить закупку и принять на склад</button>
+                    </form>
+                    <p id="purchaseMessage" class="message" role="status"></p>
+                </section>
+                <section class="pos-panel purchase-history-panel">
+                    <div class="section-heading">
+                        <div>
+                            <h3>Последние закупки</h3>
+                            <p class="muted">Закупки и остаток к оплате</p>
+                        </div>
+                        <button id="refreshPurchases" class="button quiet" type="button">Обновить</button>
+                    </div>
+                    <div class="purchase-history" id="purchaseHistory"></div>
+                </section>
+            </div>
+        </section>
+    </section>
+
+    <section id="receiptPrint" class="receipt-page hidden" aria-label="Чек продажи">
+        <p class="eyebrow">HISOBPRO · ЧЕК ПРОДАЖИ</p>
+        <h2 id="receiptBusiness"></h2>
+        <p id="receiptBranch" class="muted"></p>
+        <p>
+            <strong>Чек:</strong> <span id="receiptNumber"></span><br/><strong>Дата:</strong> <span id="receiptDate"></span>
+        </p>
+        <div class="table-scroll">
+            <table class="stock-table">
+                <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Кол-во</th>
+                    <th>Цена</th>
+                    <th>Сумма</th>
+                </tr>
+                </thead>
+                <tbody id="receiptItems"></tbody>
+            </table>
+        </div>
+        <div class="total-row">
+            <span>Подытог</span>
+            <strong id="receiptSubtotal"></strong>
+        </div>
+        <div class="total-row">
+            <span>Скидка</span>
+            <strong id="receiptDiscount"></strong>
+        </div>
+        <div class="total-row">
+            <span>Итого</span>
+            <strong id="receiptTotal"></strong>
+        </div>
+        <p>
+            <strong>Оплата:</strong> <span id="receiptPayment"></span>
+        </p>
+        <button id="printReceipt" class="button secondary no-print" type="button">Распечатать чек</button>
+    </section>
+</div>
+
+<script src="~/js/pos.js" asp-append-version="true" defer></script>

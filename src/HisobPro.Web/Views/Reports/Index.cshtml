@@ -1,0 +1,76 @@
+@{ ViewData["Title"] = "Отчёты"; }
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<section class="work-heading">
+    <div>
+        <p class="eyebrow">АНАЛИТИКА БИЗНЕСА</p>
+        <h1>Отчёты</h1>
+        <p>Продажи, закупки, расходы и состояние запасов за выбранный период.</p>
+    </div>
+    <button id="exportReport" class="button secondary" type="button">Скачать CSV</button>
+</section>
+<section class="report-filters workspace-panel">
+    <label>Бизнес<select id="reportBusiness"></select></label><label>Филиал<select id="reportBranch"></select></label><label>С даты<input id="reportFrom" type="date"/></label><label>По дату<input id="reportTo" type="date"/></label><button id="runReport" class="button primary" type="button">Сформировать</button>
+</section>
+<section id="reportLogin" class="work-empty hidden">
+    <h2>Войдите в аккаунт</h2>
+    <p>Отчёты доступны после входа.</p><a class="button primary" asp-controller="Pos" asp-action="Index">Перейти ко входу</a>
+</section>
+<p id="reportMessage" class="message" role="status"></p>
+<div id="reportContent" class="hidden">
+    <section class="report-metrics">
+        <article class="report-metric">
+            <span>Продажи</span>
+            <strong id="reportSales">—</strong>
+            <small id="reportSaleCount"></small>
+        </article>
+        <article class="report-metric">
+            <span>Закупки</span>
+            <strong id="reportPurchases">—</strong>
+            <small>Поступления на склад</small>
+        </article>
+        <article class="report-metric">
+            <span>Расходы</span>
+            <strong id="reportExpenses">—</strong>
+            <small>Без отменённых расходов</small>
+        </article>
+        <article class="report-metric">
+            <span>Стоимость остатков</span>
+            <strong id="reportStockValue">—</strong>
+            <small id="reportStockQuantity"></small>
+        </article>
+    </section>
+    <section class="workspace-panel report-chart-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h2>Продажи и закупки по дням</h2>
+                <p id="reportPeriodLabel"></p></div>
+            <div class="report-legend">
+                <span><i></i>Продажи</span>
+                <span><i></i>Закупки</span>
+            </div>
+        </div>
+        <div class="report-chart-wrap">
+            <svg id="reportChart" viewBox="0 0 900 280" preserveAspectRatio="none" role="img" aria-label="Продажи и закупки за выбранный период"></svg>
+        </div>
+        <p class="workspace-note" id="reportValuationNote"></p>
+    </section>
+    <section class="workspace-panel report-stock-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h2>Остатки товаров</h2>
+                <p>Текущий остаток в выбранном филиале или по бизнесу.</p>
+            </div>
+        </div>
+        <div class="workspace-table-wrap">
+            <table class="workspace-table">
+                <thead>
+                <tr>
+                    <th>Товар</th><th>SKU</th><th>Остаток</th><th>Закупочная цена</th><th>Стоимость</th>
+                </tr>
+                </thead>
+                <tbody id="reportStockRows"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+<script src="~/js/reports.js" asp-append-version="true" defer></script>
