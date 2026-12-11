@@ -1,11 +1,55 @@
 .inventory-panel { padding: 21px; }
 .inventory-selectors { display: grid; grid-template-columns: repeat(2, minmax(200px, 1fr)); gap: 13px; }
 .inventory-selectors .field { margin: 0; }
-.inventory-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 23px; }
-.inventory-form { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #e8ebf2; border-radius: 13px; background: #fbfcff; }
-.inventory-form h2, .stock-section h2 { margin: 0; color: #28344b; font-size: .95rem; font-weight: 720; letter-spacing: -.015em; }
-.inventory-form .button { margin-top: auto; }
-.branch-admin { margin: 0 0 19px; padding: 14px; border: 1px solid #e6e5f4; border-radius: 13px; background: #fbfaff; }
+.inventory-actions { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 12px; margin: 18px 0 23px; }
+
+.summary-form { align-content: start; border: 2px solid grey; }
+.summary-action { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 23px; }
+
+.summary-form { align-content: start; border: 2px solid grey; }
+.summary-form:hover { transform: none; border-color: #d2e8e3; box-shadow: 0 13px 25px rgb(20 70 65 / 6%); }
+
+.summary-form .field { display: grid; gap: 4px; color: #44506a; font-size: .8rem; font-weight: 650; }
+.summary-form input,
+.summary-form select {
+    width: 100%; min-height: 42px; padding: 10px 0px;
+    border: 1px solid #dfe5ea; border-radius: 11px;
+    background: #fff; color: #1f2a40; font: inherit; font-weight: 400;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.summary-form input:focus,
+.summary-form select:focus {
+    outline: none; border-color: #14a894;
+    box-shadow: 0 0 0 3px rgb(20 168 148 / 15%);
+}
+.summary-form input::placeholder { color: #a3adbb; }
+
+.inventory-form-actions
+{
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+}
+
+.inventory-form { width: 30%; align-content: start; border: 2px solid grey; }
+.inventory-form:hover { transform: none; border-color: #d2e8e3; box-shadow: 0 13px 25px rgb(20 70 65 / 6%); }
+
+.inventory-form .field { display: grid; gap: 4px; color: #44506a; font-size: .8rem; font-weight: 650; }
+.inventory-form input,
+.inventory-form select {
+    width: 100%; min-height: 42px; padding: 10px 0px;
+    border: 1px solid #dfe5ea; border-radius: 11px;
+    background: #fff; color: #1f2a40; font: inherit; font-weight: 400;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.inventory-form input:focus,
+.inventory-form select:focus {
+    outline: none; border-color: #14a894;
+    box-shadow: 0 0 0 3px rgb(20 168 148 / 15%);
+}
+.inventory-form input::placeholder { color: #a3adbb; }
+
+.branch-admin { margin: 0 0 19px; padding: 14px; border: 1px solid #e6e5f4; border-radius: 13px; background: #fbfaff;}
 .branch-admin > summary { color: #5149cf; font-size: .83rem; font-weight: 700; }
 .branch-admin .admin-actions { margin: 14px 0 0; }
 .stock-section { margin-top: 25px; }
@@ -23,6 +67,28 @@
 .stock-low { color: #c24848; }
 .stock-ok { color: #16845b; }
 .empty-cell { padding: 28px !important; color: #8791a2 !important; text-align: center !important; }
+
+.table-scroll { max-height: 420px; overflow: auto; }
+.stock-table th { background: #f8f9fc; }          /* непрозрачный фон, иначе строки просвечивают */
+.stock-table th:nth-child(n+4),
+.stock-table td:nth-child(n+4) { font-variant-numeric: tabular-nums; }
+
+#stockRows td:nth-child(4), #stockRows td:nth-child(5),
+.stock-table:first-of-type th:nth-child(4), .stock-table:first-of-type th:nth-child(5) { text-align: right; }
+
+.move-badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: .72rem; font-weight: 700; }
+.move-badge--in  { background: #e7f7ef; color: #16845b; }
+.move-badge--out { background: #fdeceb; color: #c24848; }
+.qty-in  { color: #16845b; font-weight: 700; }
+.qty-out { color: #c24848; font-weight: 700; }
+
+.stock-table tr.row-low td:first-child { box-shadow: inset 3px 0 0 #f97316; }
+.stock-table tr.row-low { background: #fffaf5; }
+
+.message { padding: 10px 14px; border-radius: 10px; background: #f3f6f8; color: #44506a; font-size: .85rem; }
+.message:empty { display: none; }
+.message.success { background: #e7f7ef; color: #16845b; }
+.message.error   { background: #fdeceb; color: #c24848; }
 
 @media (max-width: 1050px) {
     .inventory-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -44,7 +110,7 @@
 .inventory-selectors { padding: 15px; border: 1px solid #edf1f3; border-radius: 15px; background: #fbfdfd; }
 
 .inventory-overview {
-    display: grid;
+    display: flex;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 18px;
     margin: 17px 0 24px;
@@ -191,7 +257,13 @@
 .inventory-form { gap: 13px; padding: 19px; border-color: #e7edef; border-radius: 16px; background: linear-gradient(150deg, #fff, #fafcfc); box-shadow: 0 7px 20px rgb(20 50 65 / 3%); transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
 .inventory-form:hover { transform: translateY(-2px); border-color: #d2e8e3; box-shadow: 0 13px 25px rgb(20 70 65 / 6%); }
 .inventory-form h2 { padding-bottom: 2px; font-size: 1rem; }
-.inventory-form .button { min-height: 42px; border-radius: 11px; font-weight: 680; }
+.inventory-form .button { min-height: 42px; border-radius: 11px; font-weight: 680; margin: 0 }
+
+.summary-form { gap: 13px; padding: 19px; border-color: #e7edef; border-radius: 16px; background: linear-gradient(150deg, #fff, #fafcfc); box-shadow: 0 7px 20px rgb(20 50 65 / 3%); transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.summary-form:hover { transform: translateY(-2px); border-color: #d2e8e3; box-shadow: 0 13px 25px rgb(20 70 65 / 6%); }
+.summary-form h2 { padding-bottom: 2px; font-size: 1rem; }
+.summary-form .button { min-height: 42px; border-radius: 11px; font-weight: 680; margin: 0 }
+
 .stock-section { margin-top: 28px; padding-top: 22px; border-top: 1px solid #edf1f3; }
 .stock-section .section-heading { margin-bottom: 15px; }
 .table-scroll { border-color: #e6edf0; border-radius: 14px; box-shadow: 0 6px 18px rgb(20 50 65 / 3%); }
@@ -202,3 +274,9 @@
 .branch-admin { border-color: #dfe9ef; border-radius: 15px; background: linear-gradient(145deg, #fbfcff, #f7f8ff); }
 .branch-admin > summary { cursor: pointer; padding: 3px 2px; }
 @media (prefers-reduced-motion: reduce) { .inventory-overview article, .inventory-form { transition: none; } }
+
+@media (max-width: 620px) {
+    .stat { min-height: 112px; padding: 16px; }
+    .inventory-form { padding: 16px; }
+    .inventory-selectors { padding: 12px; }
+}

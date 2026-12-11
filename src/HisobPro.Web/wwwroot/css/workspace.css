@@ -1,7 +1,8 @@
 .work-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:22px; margin-bottom:22px; }
 .work-heading h1 { margin:0; color:#182238; font-size:clamp(1.8rem,3vw,2.35rem); font-weight:780; letter-spacing:-.05em; }
 .work-heading>div>p:not(.eyebrow) { margin:8px 0 0; color:var(--app-muted); font-size:.88rem; }
-.work-heading-actions { display:flex; align-items:center; gap:9px; }
+.work-heading-actions { display:flex; align-items: center; gap:9px 15px; padding:0; }
+.work-business { display:flex; align-items:flex-end; justify-content:space-between; gap:9px 15px; margin-bottom:22px; }
 .work-business,.report-filters label { display:grid; min-width:180px; gap:6px; color:#707b90; font-size:.73rem; font-weight:650; }
 .work-business select,.report-filters select,.report-filters input { min-height:42px; padding:0 11px; border:1px solid var(--app-border); border-radius:10px; background:#fff; color:#29354b; font:inherit; }
 .work-panel,.workspace-panel { overflow:hidden; border:1px solid var(--app-border); border-radius:16px; background:#fff; box-shadow:0 8px 26px rgb(23 32 51 / 3%); }

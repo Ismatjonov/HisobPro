@@ -306,3 +306,23 @@
 
 const lowEl = document.getElementById('inventoryLowCount');
 lowEl.closest('.stat').classList.toggle('is-ok', Number(lowEl.textContent) === 0);
+
+const isIn = Number(m.quantity) > 0;
+`<td><span class="move-badge ${isIn ? 'move-badge--in' : 'move-badge--out'}">${typeName}</span></td>
+ <td class="${isIn ? 'qty-in' : 'qty-out'}">${isIn ? '+' : ''}${m.quantity}</td>`
+async function submitGuarded(form, action) {
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const text = btn.textContent;
+    btn.textContent = 'Сохранение…';
+    try {
+        await action();
+        form.reset();                       // очищаем поля после успеха
+        showMessage('Операция сохранена', 'success');
+    } catch (e) {
+        showMessage(e.message || 'Не удалось сохранить', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = text;
+    }
+}

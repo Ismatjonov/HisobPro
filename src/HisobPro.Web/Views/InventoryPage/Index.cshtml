@@ -12,8 +12,8 @@
     <section class="inventory-panel">
         <details id="branchAdmin" class="branch-admin hidden">
             <summary>Управление филиалами и доступом</summary>
-            <div class="inventory-actions admin-actions">
-                <form id="branchForm" class="inventory-form">
+            <div class="summary-action admin-actions">
+                <form id="branchForm" class="summary-form">
                     <h2>Новый филиал</h2>
                     <label class="field">Название<input id="branchName" maxlength="160" required /></label>
                     <label class="field">Тип
@@ -23,7 +23,7 @@
                     <label class="field">Телефон<input id="branchPhone" maxlength="32" /></label>
                     <button class="button primary" type="submit">Создать филиал</button>
                 </form>
-                <form id="memberAssignForm" class="inventory-form">
+                <form id="memberAssignForm" class="summary-form">
                     <h2>Назначить сотрудника</h2>
                     <label class="field">Филиал<select id="memberBranch" required></select></label>
                     <label class="field">Сотрудник<select id="memberUser" required></select></label>
@@ -32,7 +32,7 @@
                     </label>
                     <button class="button secondary" type="submit">Назначить роль</button>
                 </form>
-                <form id="deactivateBranchForm" class="inventory-form">
+                <form id="deactivateBranchForm" class="summary-form">
                     <h2>Деактивировать филиал</h2>
                     <label class="field">Филиал<select id="deactivateBranch" required></select></label>
                     <p class="muted">История операций останется в системе; новые операции будут закрыты.</p>
@@ -77,6 +77,7 @@
                         <small class="stat__hint">Требуют внимания</small>
                     </article>
                 </section>
+                <section class="inventory-form-actions">
                 <form id="receiveForm" class="inventory-form">
                     <h2>Поступление</h2>
                     <label class="field">Товар<select id="receiveProduct" required></select></label>
@@ -98,6 +99,7 @@
                     <label class="field">Количество<input id="transferQuantity" type="number" min="0.001" step="0.001" required/></label>
                     <button class="button secondary" type="submit">Переместить</button>
                 </form>
+                </section>
             </div>
             <section class="stock-section">
                 <div class="section-heading">

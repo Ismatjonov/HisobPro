@@ -8,7 +8,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1aa94dee-d931-450c-a9c8-6fb074fda0c2" name="Changes" comment="" />
+    <list default="true" id="1aa94dee-d931-450c-a9c8-6fb074fda0c2" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.HisobPro/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HisobPro/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/HisobPro.Web.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/HisobPro.Web.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/Views/Home/Index.cshtml" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/Views/Home/Index.cshtml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/Views/InventoryPage/Index.cshtml" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/Views/InventoryPage/Index.cshtml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/Views/Products/index.cshtml" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/Views/Products/index.cshtml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/Views/Shared/_Layout.cshtml" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/Views/Shared/_Layout.cshtml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/css/finance.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/css/finance.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/css/inventory.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/css/inventory.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/css/workspace.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/css/workspace.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/js/inventory.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/HisobPro.Web/wwwroot/js/inventory.js" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -17,27 +28,45 @@
   <component name="DpaMonitoringSettings">
     <option name="firstShow" value="false" />
   </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Ismatjonov&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Ismatjonov/HisobPro.git&quot;,
+    &quot;accountId&quot;: &quot;c7e87f7c-ba6a-4d52-85d6-17bcb5e6e104&quot;
+  }
+}</component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 0
 }</component>
   <component name="ProjectId" id="3MgsyR6ClttoAOJIBDbmZkD9fNn" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;.NET Launch Settings Profile.HisobPro.Web: http.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;Settings.JavaScript&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    ".NET Launch Settings Profile.HisobPro.Web: http.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "master",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "Settings.JavaScript",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager" selected=".NET Launch Settings Profile.HisobPro.Web: http">
     <configuration name="HisobPro.Web: http" type="LaunchSettings" factoryName=".NET Launch Settings Profile">
       <option name="LAUNCH_PROFILE_PROJECT_FILE_PATH" value="$PROJECT_DIR$/src/HisobPro.Web/HisobPro.Web.csproj" />
@@ -93,7 +122,8 @@
       <workItem from="1796793938790" duration="5569000" />
       <workItem from="1796882557151" duration="1362000" />
       <workItem from="1796884044613" duration="156000" />
-      <workItem from="1796909451556" duration="304000" />
+      <workItem from="1796909451556" duration="3123000" />
+      <workItem from="1797007930920" duration="4048000" />
     </task>
     <servers />
   </component>
