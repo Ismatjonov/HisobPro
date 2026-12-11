@@ -95,10 +95,8 @@
             state.permissions = permissions;
             $("inventorySkuCount").textContent = products.length.toLocaleString("ru-RU");
             $("inventoryUnitCount").textContent = stock.reduce((sum, item) => sum + Number(item.quantity), 0).toLocaleString("ru-RU", { maximumFractionDigits: 3 });
-            $("inventoryLowCount").textContent = products.filter(product => {
-                const current = stock.find(item => item.productId === product.id);
-                return Number(current?.quantity || 0) <= Number(product.minimumStockLevel || 0);
-            }).length.toLocaleString("ru-RU");
+            const stockedProductIds = new Set(stock.filter(item => Number(item.quantity) <= Number(item.minimumStockLevel)).map(item => item.productId));
+            $("inventoryLowCount").textContent = stockedProductIds.size.toLocaleString("ru-RU");
             $("receiveForm").classList.toggle("hidden", !permissions.canManageInventory);
             $("adjustForm").classList.toggle("hidden", !permissions.canManageInventory);
             $("transferForm").classList.toggle("hidden", !permissions.canManageInventory);
@@ -136,13 +134,13 @@
         for (const item of visible) {
             const tr = document.createElement("tr");
             const stock = state.stock.find(x => x.productId === item.id) ||
-                { quantity: 0, minimumStockLevel: item.minimumStockLevel, isLowStock: 0 <= item.minimumStockLevel };
+                { quantity: 0, minimumStockLevel: item.minimumStockLevel };
             cell(tr, item.name);
             cell(tr, item.sku);
             cell(tr, item.barcode);
             cell(tr, String(stock.quantity));
             cell(tr, String(item.minimumStockLevel));
-            cell(tr, stock.isLowStock ? "Низкий остаток" : "В наличии", stock.isLowStock ? "stock-low" : "stock-ok");
+            cell(tr, Number(stock.quantity) > 0 ? "В наличии" : "Нет в наличии", Number(stock.quantity) > 0 ? "stock-ok" : "stock-low");
             rows.append(tr);
         }
         if (!visible.length) {

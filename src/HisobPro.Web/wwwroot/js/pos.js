@@ -179,6 +179,16 @@
                 api(`/api/businesses/${state.businessId}/branches/${state.branchId}/inventory`)
             ]);
             state.products = businessProducts;
+            for (const row of document.querySelectorAll(".purchase-line")) {
+                const select = row.querySelector(".purchase-product");
+                const selectedId = select.value;
+                select.replaceChildren(...state.products.map(item => new Option(`${item.name} · ${item.sku}`, item.id)));
+                const retainedSelection = state.products.some(item => item.id === selectedId);
+                if (retainedSelection) select.value = selectedId;
+                const selectedProduct = state.products.find(item => item.id === select.value);
+                const cost = row.querySelector(".purchase-cost");
+                if (selectedProduct && (!retainedSelection || !cost.value)) cost.value = Number(selectedProduct.purchasePrice || 0).toFixed(2);
+            }
             if (state.tradeMode === "purchases" && !$("purchaseLines").children.length && state.products.length) addPurchaseLine();
             state.stock = new Map(inventoryRows.map(row => [row.productId, row.quantity]));
             for (const item of state.cart.values()) {
@@ -259,6 +269,10 @@
     }
 
     function addPurchaseLine() {
+        if (!state.products.length) {
+            message($("purchaseMessage"), "Сначала добавьте товар в разделе «Товары», затем вернитесь сюда и оформите закупку.", true);
+            return;
+        }
         const row = document.createElement("div");
         row.className = "purchase-line";
         const product = document.createElement("select");
@@ -502,6 +516,10 @@
         state.products = [];
         state.stock.clear();
         state.cart.clear();
+        $("purchaseLines").replaceChildren();
+        $("purchaseSupplier").value = "";
+        $("purchaseInvoice").value = "";
+        message($("purchaseMessage"), "");
         state.idempotencyKey = newKey();
         await loadCategories();
         await loadBranches();
@@ -571,6 +589,12 @@
     });
     $("productForm").addEventListener("submit", async event => {
         event.preventDefault();
+        const submit = $("saveProduct");
+        if (!state.businessId || ![1, 3, 5].includes(Number(state.currentRole))) {
+            message($("productFormMessage"), "Нет доступа к созданию товара. Попросите владельца или администратора выдать роль менеджера либо выше.", true);
+            return;
+        }
+        submit.disabled = true;
         message($("productFormMessage"), "Сохраняем товар…");
         try {
             const product = await api(`/api/businesses/${state.businessId}/products`, {
@@ -591,11 +615,10 @@
             $("initialStock").value = "0";
             show($("productForm"), false);
             await loadCatalog();
-            message($("catalogMessage"), "Товар сохранён.");
+            message($("catalogMessage"), `Товар «${product.name}» сохранён и добавлен в каталог.`);
         } catch (error) {
-            message($("productFormMessage"), error.message, true);
-            await loadCatalog();
-        }
+            message($("productFormMessage"), `${error.message}${error.status ? ` (${error.status})` : ""}`, true);
+        } finally { submit.disabled = false; }
     });
     $("productSearch").addEventListener("input", renderProducts);
     $("discount").addEventListener("input", renderCart);

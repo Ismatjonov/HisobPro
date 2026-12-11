@@ -50,7 +50,9 @@ public sealed class FinanceController(ApplicationDbContext db, TenantAccessServi
             .Select(g => new FinanceCategoryAmount(g.Key, g.Sum(x => x.Amount)))
             .OrderByDescending(x => x.Amount).Take(8).ToArray();
         return Ok(new FinanceSummaryResponse(range.From, range.To, branchId, business.CurrencyCode, revenue, expenseTotal,
-            revenue - expenseTotal, count, "Результат рассчитан как выручка минус учтённые расходы; себестоимость и налоги не вычитаются.",
+            revenue - expenseTotal, count, count == 0 ? 0m : decimal.Round(revenue / count, 2),
+            revenue <= 0 ? null : decimal.Round(expenseTotal / revenue * 100, 1),
+            "Результат рассчитан как выручка минус учтённые расходы; себестоимость и налоги не вычитаются.",
             daily, byCategory));
     }
 
@@ -148,6 +150,7 @@ public sealed record ExpenseResponse(Guid Id, Guid? BranchId, string Category, s
 public sealed record ExpensePage(IReadOnlyList<ExpenseResponse> Items, int Page, int PageSize, int TotalCount);
 public sealed record FinanceSummaryResponse(DateOnly From, DateOnly To, Guid? BranchId, string CurrencyCode,
     decimal SalesRevenue, decimal RecordedExpenses, decimal OperatingResultBeforeCostOfGoodsAndTax,
-    int CompletedSales, string CalculationNote, IReadOnlyList<FinanceDailyAmount> Daily, IReadOnlyList<FinanceCategoryAmount> ExpensesByCategory);
+    int CompletedSales, decimal AverageSaleAmount, decimal? ExpenseSharePercent, string CalculationNote,
+    IReadOnlyList<FinanceDailyAmount> Daily, IReadOnlyList<FinanceCategoryAmount> ExpensesByCategory);
 public sealed record FinanceDailyAmount(DateOnly Date, decimal Sales, decimal Expenses);
 public sealed record FinanceCategoryAmount(string Name, decimal Amount);

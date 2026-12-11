@@ -36,6 +36,9 @@
             Обновить
         </button>
     </section>
+    <div class="finance-quick-periods" role="group" aria-label="Быстрый выбор периода">
+        <span>Быстрый период</span><button type="button" data-finance-days="7">7 дней</button><button type="button" data-finance-days="30">30 дней</button><button type="button" data-finance-month="current">Этот месяц</button>
+    </div>
     
     <p id="financeMessage" class="finance-message" role="status"></p>
     <section id="financeContent" class="hidden">
@@ -44,6 +47,16 @@
                 <span>Выручка</span>
                 <strong id="financeRevenue">—</strong>
                 <small id="financeSalesCount"></small>
+            </article>
+            <article class="finance-card">
+                <span>Средний чек</span>
+                <strong id="financeAverageSale">—</strong>
+                <small>Средняя сумма одной продажи</small>
+            </article>
+            <article class="finance-card">
+                <span>Доля расходов</span>
+                <strong id="financeExpenseShare">—</strong>
+                <small>Расходы относительно выручки</small>
             </article>
             <article class="finance-card">
                 <span>Расходы</span>

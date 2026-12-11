@@ -6,6 +6,7 @@
         currency: "TJS",
         role: 0,
         canManageCatalog: false,
+        editingProductId: null,
         branches: [],
         inventoryBranches: [],
         categories: [],
@@ -145,7 +146,14 @@
                 ? (Number(product.salePrice) - Number(product.purchasePrice)) / Number(product.purchasePrice) * 100
                 : 0;
             marginCell.textContent = Math.round(margin) + "%";
-            row.append(nameCell, categoryCell, skuCell, purchaseCell, saleCell, stockCell, marginCell);
+            const actions = document.createElement("td");
+            if (state.canManageCatalog) {
+                const edit = document.createElement("button");
+                edit.type = "button"; edit.className = "button quiet product-edit"; edit.textContent = "Изменить";
+                edit.addEventListener("click", () => editProduct(product));
+                actions.append(edit);
+            }
+            row.append(nameCell, categoryCell, skuCell, purchaseCell, saleCell, stockCell, marginCell, actions);
             body.append(row);
         }
 
@@ -209,6 +217,39 @@
         else message("", false, "productCreateMessage");
     }
 
+    function resetProductEditor() {
+        state.editingProductId = null;
+        $("productCreateForm").reset();
+        $("productFormTitle").textContent = "Добавить товар";
+        $("saveProduct").textContent = "Сохранить товар";
+        $("productInitialBranchField").classList.remove("hidden");
+        $("productInitialStockField").classList.remove("hidden");
+        $("productInitialStock").disabled = !state.inventoryBranches.length;
+        $("productInitialStock").value = "0";
+        $("productInitialBranch").value = state.inventoryBranches[0]?.id || "";
+        message("", false, "productCreateMessage");
+    }
+
+    function editProduct(product) {
+        state.editingProductId = product.id;
+        $("productName").value = product.name;
+        $("productSku").value = product.sku;
+        $("productBarcode").value = product.barcode || "";
+        if (product.category && ![...$("productCategory").options].some(option => option.value === product.category))
+            $("productCategory").add(new Option(product.category, product.category));
+        $("productCategory").value = product.category || "";
+        $("productPurchasePrice").value = product.purchasePrice;
+        $("productSalePrice").value = product.salePrice;
+        $("productMinimumStock").value = product.minimumStockLevel;
+        $("productDescription").value = product.description || "";
+        $("productFormTitle").textContent = "Изменить товар";
+        $("saveProduct").textContent = "Сохранить изменения";
+        $("productInitialBranchField").classList.add("hidden");
+        $("productInitialStockField").classList.add("hidden");
+        toggleCreateForm(true);
+        $("productCreatePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     $("productsBusiness").addEventListener("change", async event => {
         message("Загружаем товары и склады…");
         try {
@@ -218,9 +259,9 @@
             message(error.message + (error.path ? " (" + error.path + ")" : ""), true);
         }
     });
-    $("openProductForm").addEventListener("click", () => toggleCreateForm(true));
-    $("emptyAddProduct").addEventListener("click", () => toggleCreateForm(true));
-    $("cancelProductCreate").addEventListener("click", () => toggleCreateForm(false));
+    $("openProductForm").addEventListener("click", () => { resetProductEditor(); toggleCreateForm(true); });
+    $("emptyAddProduct").addEventListener("click", () => { resetProductEditor(); toggleCreateForm(true); });
+    $("cancelProductCreate").addEventListener("click", () => { resetProductEditor(); toggleCreateForm(false); });
     $("productSearch").addEventListener("input", renderProducts);
     $("productFilterCategory").addEventListener("change", renderProducts);
 
@@ -263,8 +304,8 @@
         event.preventDefault();
         const form = event.currentTarget;
         const button = $("saveProduct");
-        const initialStock = Number($("productInitialStock").value || 0);
-        const initialBranchId = $("productInitialBranch").value || null;
+        const initialStock = state.editingProductId ? 0 : Number($("productInitialStock").value || 0);
+        const initialBranchId = state.editingProductId ? null : $("productInitialBranch").value || null;
         if (initialStock > 0 && !initialBranchId) {
             message("Выберите склад для начального остатка.", true, "productCreateMessage");
             $("productInitialBranch").focus();
@@ -273,30 +314,33 @@
         button.disabled = true;
         message("Сохраняем карточку и начальный остаток…", false, "productCreateMessage");
         try {
-            const created = await api("/api/businesses/" + state.businessId + "/products", {
-                method: "POST",
-                body: JSON.stringify({
-                    name: $("productName").value.trim(),
-                    sku: $("productSku").value.trim(),
-                    barcode: $("productBarcode").value.trim() || null,
-                    category: $("productCategory").value || null,
-                    description: $("productDescription").value.trim() || null,
-                    purchasePrice: Number($("productPurchasePrice").value),
-                    salePrice: Number($("productSalePrice").value),
-                    minimumStockLevel: Number($("productMinimumStock").value || 0),
-                    initialBranchId,
-                    initialStockQuantity: initialStock
-                })
+            const editing = Boolean(state.editingProductId);
+            const payload = {
+                name: $("productName").value.trim(),
+                sku: $("productSku").value.trim(),
+                barcode: $("productBarcode").value.trim() || null,
+                category: $("productCategory").value || null,
+                description: $("productDescription").value.trim() || null,
+                purchasePrice: Number($("productPurchasePrice").value),
+                salePrice: Number($("productSalePrice").value),
+                minimumStockLevel: Number($("productMinimumStock").value || 0),
+                initialBranchId,
+                initialStockQuantity: initialStock
+            };
+            const productUrl = "/api/businesses/" + state.businessId + "/products" + (editing ? "/" + state.editingProductId : "");
+            const saved = await api(productUrl, {
+                method: editing ? "PUT" : "POST",
+                body: JSON.stringify(payload)
             });
             const preferredBranch = initialBranchId || state.inventoryBranches[0]?.id || "";
-            form.reset();
-            $("productInitialStock").value = "0";
+            resetProductEditor();
             $("productInitialBranch").value = preferredBranch;
             toggleCreateForm(false);
             await loadProducts();
-            message(initialStock > 0
-                ? "Товар «" + created.name + "» добавлен. Начальный остаток " + initialStock + " записан на склад."
-                : "Товар «" + created.name + "» добавлен в каталог.", false, "productsMessage");
+            message(editing ? "Карточка товара «" + saved.name + "» обновлена. Остатки не изменены."
+                : initialStock > 0
+                    ? "Товар «" + saved.name + "» добавлен. Начальный остаток " + initialStock + " записан на склад."
+                    : "Товар «" + saved.name + "» добавлен в каталог.", false, "productsMessage");
         } catch (error) {
             message(error.message + (error.path ? " (" + error.path + ")" : ""), true, "productCreateMessage");
         } finally {
@@ -308,7 +352,7 @@
         const visibleRows = [...$("productRows").rows];
         const data = [
             ["Товар", "Категория", "SKU", "Закупка", "Продажа", "Остаток", "Наценка, %"],
-            ...visibleRows.map(row => [...row.cells].map(cell => cell.textContent.trim()))
+            ...visibleRows.map(row => [...row.cells].slice(0, 7).map(cell => cell.textContent.trim()))
         ];
         const csv = "\uFEFF" + data.map(line => line.map(value => "\"" + String(value).replaceAll("\"", "\"\"") + "\"").join(";")).join("\r\n");
         const link = document.createElement("a");

@@ -37,13 +37,16 @@
                     <option value="currency-cost">Курс валют → стоимость товара</option>
                 </select>
             </label>
-            <label>Название исследования<input id="econTitle" maxlength="100" placeholder="Например, влияние цены на продажи" /></label>
-            <div class="econ-variable-grid">
-                <label>Фактор X<input id="econXName" maxlength="50" placeholder="Цена" required /></label>
-                <label>Единица X<input id="econXUnit" maxlength="20" placeholder="сомони" /></label>
-                <label>Показатель Y<input id="econYName" maxlength="50" placeholder="Спрос" required /></label>
-                <label>Единица Y<input id="econYUnit" maxlength="20" placeholder="штук" /></label>
-            </div>
+            <details class="econ-advanced-fields">
+                <summary>Дополнительно: название и показатели</summary>
+                <label>Название исследования<input id="econTitle" maxlength="100" placeholder="Например, влияние цены на продажи" /></label>
+                <div class="econ-variable-grid">
+                    <label>Фактор X<input id="econXName" maxlength="50" placeholder="Цена" required /></label>
+                    <label>Единица X<input id="econXUnit" maxlength="20" placeholder="сомони" /></label>
+                    <label>Показатель Y<input id="econYName" maxlength="50" placeholder="Спрос" required /></label>
+                    <label>Единица Y<input id="econYUnit" maxlength="20" placeholder="штук" /></label>
+                </div>
+            </details>
             <p class="econ-tip">Добавьте значения за одинаковые периоды. Для «Цена → спрос» и «Закупки → прибыль» можно загрузить историю HisobPro. Инфляцию, курс валют и зарплаты внесите вручную.</p>
             <div id="econHistoryImport" class="econ-history-import hidden">
                 <div class="econ-history-heading">
@@ -59,6 +62,7 @@
                 <small id="econHistoryDataNote" class="econ-history-data-note hidden"></small>
             </div>
         </section>
+        <details class="econ-more-details"><summary>Дополнительно: демо-данные и как читать расчёт</summary>
         <section id="econDemoPanel" class="workspace-panel econ-demo-panel">
             <div class="econ-panel-title">
                 <span class="econ-step">＋</span>
@@ -84,9 +88,10 @@
             <p><strong>Насколько подходит линия?</strong> Показывает, насколько прямая линия описывает разброс ваших точек. Это не точность прогноза.</p>
             <small>Это наблюдаемая связь, а не доказательство причины. На неё могут влиять сезонность, реклама, наличие товара и другие обстоятельства.</small>
         </section>
+        </details>
     </aside>
     <div class="econometric-main">
-        <details class="workspace-panel econ-guide" open>
+        <details class="workspace-panel econ-guide">
             <summary><span><strong>Как провести исследование</strong><small>Пошаговая инструкция простыми словами</small></span><b aria-hidden="true">⌄</b></summary>
             <div class="econ-guide-content">
                 <ol>

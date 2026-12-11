@@ -26,7 +26,7 @@ public sealed class BusinessMembersController(ApplicationDbContext db, TenantAcc
         if (!await access.CanManageBusinessAsync(User, businessId, ct)) return Forbid();
         if (string.IsNullOrWhiteSpace(request.FullName) || request.FullName.Trim().Length > 160 ||
             !MailAddress.TryCreate(request.Email, out _) ||
-            request.Role is not (BusinessRole.Employee or BusinessRole.Accountant or BusinessRole.Manager) ||
+            request.Role is not (BusinessRole.Employee or BusinessRole.Admin or BusinessRole.Accountant or BusinessRole.Manager) ||
             string.IsNullOrWhiteSpace(request.TemporaryPassword) || request.TemporaryPassword.Length is < 8 or > 128 ||
             request.BranchId.HasValue && !Enum.IsDefined(request.BranchRole))
             return BadRequest(new { error = "Проверьте имя, почту, временный пароль, роль и доступ к филиалу." });
@@ -91,9 +91,16 @@ public sealed class BusinessMembersController(ApplicationDbContext db, TenantAcc
             .Where(x => x != Guid.Empty).Distinct().ToArray();
         var users = await db.Users.AsNoTracking().Where(x => userIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id.ToString(), ct);
+        var memberUserIds = userIds.Select(x => x.ToString()).ToArray();
+        var branchRoles = await db.BranchMembers.AsNoTracking()
+            .Where(x => memberUserIds.Contains(x.UserId) && x.Branch!.BusinessId == businessId)
+            .Select(x => new { x.UserId, x.BranchId, BranchName = x.Branch!.Name, x.Role, x.IsActive })
+            .ToListAsync(ct);
+        var rolesByUser = branchRoles.GroupBy(x => x.UserId).ToDictionary(g => g.Key,
+            g => (IReadOnlyList<EmployeeBranchAccess>)g.Select(x => new EmployeeBranchAccess(x.BranchId, x.BranchName, x.Role, x.IsActive)).ToArray());
         var response = members.Select(member => users.TryGetValue(member.UserId, out var user)
-                ? new BusinessMemberResponse(member.UserId, user.FullName, user.Email, member.Role, member.IsActive, member.CreatedAt)
-                : new BusinessMemberResponse(member.UserId, "", null, member.Role, member.IsActive, member.CreatedAt))
+                ? new BusinessMemberResponse(member.UserId, user.FullName, user.Email, member.Role, member.IsActive, member.CreatedAt, rolesByUser.GetValueOrDefault(member.UserId) ?? Array.Empty<EmployeeBranchAccess>())
+                : new BusinessMemberResponse(member.UserId, "", null, member.Role, member.IsActive, member.CreatedAt, rolesByUser.GetValueOrDefault(member.UserId) ?? Array.Empty<EmployeeBranchAccess>()))
             .OrderBy(x => x.FullName).ToList();
         return Ok(response);
     }
@@ -111,6 +118,24 @@ public sealed class BusinessMembersController(ApplicationDbContext db, TenantAcc
         member.Role = request.Role;
         await db.SaveChangesAsync(ct);
         return Ok(new { member.UserId, member.Role });
+    }
+
+    [HttpPut("{userId:guid}")]
+    public async Task<IActionResult> UpdateProfile(Guid businessId, Guid userId, UpdateEmployeeRequest request, CancellationToken ct)
+    {
+        if (!await access.CanManageBusinessAsync(User, businessId, ct)) return Forbid();
+        if (string.IsNullOrWhiteSpace(request.FullName) || request.FullName.Trim().Length > 160)
+            return BadRequest(new { error = "Имя обязательно и должно содержать не более 160 символов." });
+        var member = await db.BusinessMembers.SingleOrDefaultAsync(
+            x => x.BusinessId == businessId && x.UserId == userId.ToString() && x.IsActive, ct);
+        if (member is null) return NotFound();
+        if (member.Role == BusinessRole.Owner) return Conflict(new { error = "Данные владельца изменяются в его профиле." });
+        var employee = await users.FindByIdAsync(userId.ToString());
+        if (employee is null) return NotFound();
+        employee.FullName = request.FullName.Trim();
+        var result = await users.UpdateAsync(employee);
+        if (!result.Succeeded) return BadRequest(new { errors = result.Errors.Select(x => x.Description) });
+        return Ok(new { employee.Id, employee.FullName, employee.Email });
     }
 
     [HttpDelete("{userId:guid}")]
@@ -133,8 +158,10 @@ public sealed class BusinessMembersController(ApplicationDbContext db, TenantAcc
 }
 
 public sealed record ChangeBusinessRoleRequest(BusinessRole Role);
+public sealed record UpdateEmployeeRequest(string FullName);
 public sealed record CreateEmployeeRequest(string FullName, string Email, string TemporaryPassword,
     BusinessRole Role, Guid? BranchId = null, BranchRole BranchRole = BranchRole.SalesOperator);
 public sealed record CreatedEmployeeResponse(Guid Id, string FullName, string Email, BusinessRole Role, bool EmailConfirmationRequired);
 public sealed record BusinessMemberResponse(string UserId, string FullName, string? Email,
-    BusinessRole Role, bool IsActive, DateTimeOffset JoinedAt);
+    BusinessRole Role, bool IsActive, DateTimeOffset JoinedAt, IReadOnlyList<EmployeeBranchAccess> BranchAccess);
+public sealed record EmployeeBranchAccess(Guid BranchId, string BranchName, BranchRole Role, bool IsActive);

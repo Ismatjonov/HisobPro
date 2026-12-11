@@ -23,7 +23,7 @@
             <label>Электронная почта<input id="profileEmail" type="email" readonly/></label>
             <div class="align-content-between">
                 <button class="button primary" type="submit">Сохранить профиль</button>
-                <button id="logoutBtn" class="button" style="background: #8e1a1a; padding: 10px; color: #ffffff;">Выйти из аккаунта</button>
+                <button id="logoutBtn" class="button quiet">Выйти из аккаунта</button>
             </div>
         </form>
         <div class="profile-password-divider"></div>
@@ -45,4 +45,31 @@
         </form>
     </section>
 </div>
+<section class="settings-section" aria-labelledby="profileSettingsHeading">
+    <div class="settings-section-heading"><span class="settings-card-icon">⚙</span><div><h2 id="profileSettingsHeading" data-i18n="settings_title">Настройки интерфейса</h2><p data-i18n="settings_intro">Подстройте HisobPro под себя. Изменения применяются сразу и сохраняются в этом браузере.</p></div></div>
+    <div class="settings-grid">
+        <section class="settings-card">
+            <div class="settings-card-icon">文</div><div class="settings-card-heading"><h3 data-i18n="language">Язык интерфейса</h3><p data-i18n="language_help">Выберите язык, на котором удобно работать.</p></div>
+            <label class="settings-field"><span data-i18n="display_language">Язык</span><select id="settingLanguage"><option value="ru">Русский</option><option value="tg">Тоҷикӣ</option><option value="en">English</option></select></label>
+        </section>
+        <section class="settings-card">
+            <div class="settings-card-icon">◐</div><div class="settings-card-heading"><h3 data-i18n="appearance">Внешний вид</h3><p data-i18n="appearance_help">Выберите оформление для рабочего пространства.</p></div>
+            <div class="settings-choice-row" role="group" aria-label="Тема">
+                <button type="button" class="settings-choice" data-theme-choice="light"><span class="theme-preview theme-preview-light">☀</span><span data-i18n="light_theme">Светлая</span></button>
+                <button type="button" class="settings-choice" data-theme-choice="dark"><span class="theme-preview theme-preview-dark">☾</span><span data-i18n="dark_theme">Тёмная</span></button>
+            </div>
+        </section>
+        <section class="settings-card">
+            <div class="settings-card-icon">🔔</div><div class="settings-card-heading"><h3 data-i18n="Уведомления">Уведомления</h3><p data-i18n="Выберите, в каком углу экрана показывать сообщения об операциях.">Выберите, в каком углу экрана показывать сообщения об операциях.</p></div>
+            <label class="settings-field"><span data-i18n="Положение уведомлений">Положение уведомлений</span><select id="settingNotificationPosition"><option value="bottom-right">Внизу справа · по умолчанию</option><option value="bottom-left">Внизу слева</option><option value="top-right">Вверху справа</option><option value="top-left">Вверху слева</option></select></label>
+        </section>
+        <section class="settings-card">
+            <div class="settings-card-icon">Aa</div><div class="settings-card-heading"><h3 data-i18n="text_style">Текст</h3><p data-i18n="text_help">Настройте начертание и удобный размер текста.</p></div>
+            <label class="settings-field"><span data-i18n="font">Шрифт</span><select id="settingFont"><option value="system">Системный</option><option value="arial">Arial</option><option value="serif">Georgia</option></select></label>
+            <label class="settings-field"><span><span data-i18n="text_size">Размер текста</span> <strong id="fontSizeLabel">100%</strong></span><input id="settingFontSize" type="range" min="90" max="120" step="5" value="100" /></label>
+            <div class="settings-preview" data-i18n="preview_text">Так будет выглядеть текст в HisobPro</div>
+        </section>
+        <div class="settings-note"><span>✓</span><span data-i18n="settings_saved_note">Ваши настройки сохраняются только в этом браузере. При работе на другом устройстве их можно выбрать заново.</span></div>
+    </div>
+</section>
 <script src="~/js/profile.js" asp-append-version="true" defer></script>

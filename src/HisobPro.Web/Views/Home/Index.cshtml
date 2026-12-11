@@ -78,13 +78,13 @@
             <strong id="dashEmployees">—</strong>
             <small>Активные участники</small>
         </article>
-        <article class="metric-card metric-lowstock">
+        <button id="lowStockMetric" class="metric-card metric-lowstock low-stock-metric" type="button" aria-label="Показать товары с низким остатком">
             <span class="metric-label">
-                <i class="dot-lowstock"></i>Низкий остаток
+                <i class="dot-lowstock"></i>Позиции ниже минимума
             </span>
             <strong id="dashLowStock">—</strong>
-            <small>Позиции требуют внимания</small>
-        </article>
+            <small>По всем активным филиалам</small>
+        </button>
     </section>
     <section class="dashboard-chart-panel">
         <div class="chart-heading">
@@ -106,7 +106,7 @@
         <p id="purchaseEstimateNote" class="chart-note"></p>
     </section>
     <section class="dashboard-analytics">
-        <article class="dashboard-chart-panel">
+        <article id="lowStockPanel" class="dashboard-chart-panel low-stock-panel" tabindex="-1">
             <div class="chart-heading">
                 <div>
                     <h2>Топ товаров</h2>

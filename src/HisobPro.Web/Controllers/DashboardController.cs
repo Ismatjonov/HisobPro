@@ -53,14 +53,20 @@ public sealed class DashboardController(ApplicationDbContext db, TenantAccessSer
             .GroupBy(x => x.Name).Select(g => new { Name = g.Key, Revenue = g.Sum(x => x.Total) })
             .OrderByDescending(x => x.Revenue).Take(6).ToListAsync(ct);
         var revenueByBranch = branchRevenueRows.Select(x => new DashboardBranchRevenue(x.Name, x.Revenue)).ToArray();
-        var inventoryRows = await db.BranchInventories.AsNoTracking()
+        var stockRows = await db.BranchInventories.AsNoTracking()
             .Where(x => x.Branch!.BusinessId == businessId && x.Product!.IsActive)
-            .Select(x => new { x.ProductId, Name = x.Product!.Name, x.Quantity, x.Product.MinimumStockLevel })
+            .Select(x => new { x.BranchId, x.ProductId, x.Quantity })
             .ToListAsync(ct);
-        var lowStock = inventoryRows.Where(x => x.Quantity <= x.MinimumStockLevel)
-            .GroupBy(x => new { x.ProductId, x.Name })
-            .Select(g => new DashboardLowStock(g.Key.Name, g.Min(x => x.Quantity), g.Max(x => x.MinimumStockLevel)))
-            .OrderBy(x => x.Quantity).Take(5).ToList();
+        var activeProducts = await db.Products.AsNoTracking().Where(x => x.BusinessId == businessId && x.IsActive)
+            .Select(x => new { x.Id, x.Name, x.MinimumStockLevel }).ToListAsync(ct);
+        var activeBranches = await db.Branches.AsNoTracking().Where(x => x.BusinessId == businessId && x.IsActive)
+            .Select(x => new { x.Id, x.Name }).ToDictionaryAsync(x => x.Id, ct);
+        var productsById = activeProducts.ToDictionary(x => x.Id);
+        var lowStock = stockRows.Where(stock => productsById.ContainsKey(stock.ProductId) && activeBranches.ContainsKey(stock.BranchId))
+            .Where(stock => stock.Quantity <= productsById[stock.ProductId].MinimumStockLevel)
+            .Select(stock => new DashboardLowStock(stock.ProductId, productsById[stock.ProductId].Name,
+                activeBranches[stock.BranchId].Name, stock.Quantity, productsById[stock.ProductId].MinimumStockLevel))
+            .OrderBy(x => x.Quantity).ToList();
         var salesCount = sales.Count;
         var activeEmployees = await db.BusinessMembers.CountAsync(x => x.BusinessId == businessId && x.IsActive && x.Role != BusinessRole.Owner, ct);
         var expenseByCategory = expenseRows.GroupBy(x => x.Category)
@@ -83,7 +89,7 @@ public sealed record DashboardDay(DateOnly Date, decimal Sales, decimal Purchase
 public sealed record DashboardTopProduct(string Name, decimal Revenue, decimal Quantity);
 public sealed record DashboardCategoryAmount(string Name, decimal Amount);
 public sealed record DashboardBranchRevenue(string Name, decimal Revenue);
-public sealed record DashboardLowStock(string Name, decimal Quantity, decimal MinimumStockLevel);
+public sealed record DashboardLowStock(Guid ProductId, string Name, string BranchName, decimal Quantity, decimal MinimumStockLevel);
 public sealed record DashboardSummary(string BusinessName, string CurrencyCode, decimal SalesTotal, decimal PurchasesTotal,
     decimal ExpensesTotal, int SalesCount, decimal OperatingResult, int ProductsCount, int BranchesCount, int EmployeesCount,
     int LowStockCount, IReadOnlyList<DashboardDay> Days, IReadOnlyList<DashboardTopProduct> TopProducts,

@@ -102,6 +102,8 @@
             $("financeExpenses").textContent = money(summary.recordedExpenses);
             $("financeResult").textContent = money(summary.operatingResultBeforeCostOfGoodsAndTax);
             $("financeSalesCount").textContent = `${summary.completedSales} продаж`;
+            $("financeAverageSale").textContent = money(summary.averageSaleAmount);
+            $("financeExpenseShare").textContent = summary.expenseSharePercent == null ? "—" : `${Number(summary.expenseSharePercent).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}%`;
             $("financeNote").textContent = summary.calculationNote;
             renderFinanceCharts(summary);
             renderExpenses(expenses.items);
@@ -140,6 +142,14 @@
     $("financeBusiness").addEventListener("change", async event => { try { await selectBusiness(event.target.value); await refresh(); } catch (error) { message(error.message, true); } });
     $("financeBranch").addEventListener("change", event => { state.branchId = event.target.value; state.page = 1; refresh(); });
     $("refreshFinance").addEventListener("click", () => { state.page = 1; refresh(); });
+    function dateInputValue(date) { return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`; }
+    document.querySelectorAll("[data-finance-days]").forEach(button => button.addEventListener("click", () => {
+        const end = new Date(`${today}T00:00:00Z`); const start = new Date(end); start.setUTCDate(start.getUTCDate() - Number(button.dataset.financeDays) + 1);
+        $("financeFrom").value = dateInputValue(start); $("financeTo").value = dateInputValue(end); state.page = 1; refresh();
+    }));
+    document.querySelector("[data-finance-month]").addEventListener("click", () => {
+        const now = new Date(`${today}T00:00:00Z`); $("financeFrom").value = dateInputValue(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))); $("financeTo").value = dateInputValue(now); state.page = 1; refresh();
+    });
     $("expensePrevious").addEventListener("click", () => { if (state.page > 1) { state.page--; refresh(); } });
     $("expenseNext").addEventListener("click", () => { if (state.page * state.pageSize < state.total) { state.page++; refresh(); } });
     $("expenseForm").addEventListener("submit", async event => {

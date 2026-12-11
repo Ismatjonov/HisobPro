@@ -123,6 +123,18 @@ public sealed class BranchesController(ApplicationDbContext db, TenantAccessServ
         return Ok(new { member.BranchId, member.UserId, member.Role, member.IsActive });
     }
 
+    [HttpDelete("{branchId:guid}/members/{userId:guid}")]
+    public async Task<IActionResult> RemoveMember(Guid businessId, Guid branchId, Guid userId, CancellationToken ct)
+    {
+        if (!await access.CanManageBranchAsync(User, businessId, branchId, ct)) return Forbid();
+        var member = await db.BranchMembers.SingleOrDefaultAsync(x => x.BranchId == branchId &&
+            x.UserId == userId.ToString() && x.Branch!.BusinessId == businessId && x.IsActive, ct);
+        if (member is null) return NotFound();
+        member.IsActive = false;
+        await db.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
     private static string? TrimToNull(string? value, int maxLength) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim()[..Math.Min(value.Trim().Length, maxLength)];
 }

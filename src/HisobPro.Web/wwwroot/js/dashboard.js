@@ -53,9 +53,11 @@
         if (!items.length) { const empty = document.createElement("p"); empty.className = "muted analytics-empty"; empty.textContent = "Нет позиций ниже минимального остатка."; list.append(empty); return; }
         items.forEach(item => {
             const row = document.createElement("div"); row.className = "low-stock-row";
+            const identity = document.createElement("div"); identity.className = "low-stock-identity";
             const name = document.createElement("strong"); name.textContent = item.name;
+            const branch = document.createElement("small"); branch.textContent = item.branchName;
             const value = document.createElement("span"); value.textContent = `${Number(item.quantity).toLocaleString("ru-RU")} / ${Number(item.minimumStockLevel).toLocaleString("ru-RU")}`;
-            row.append(name, value); list.append(row);
+            identity.append(name, branch); row.append(identity, value); list.append(row);
         });
     }
     async function loadBusiness(id) {
@@ -91,4 +93,11 @@
             else $("dashboardMessage").textContent = error.status === 403 ? "Для просмотра сводки нужны права руководителя или бухгалтера." : error.message;
         }
     })();
+    $("lowStockMetric").addEventListener("click", () => {
+        const panel = $("lowStockPanel");
+        panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        panel.focus({ preventScroll: true });
+        panel.classList.add("is-highlighted");
+        setTimeout(() => panel.classList.remove("is-highlighted"), 1500);
+    });
 })();

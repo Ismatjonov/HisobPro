@@ -243,9 +243,13 @@
 /* ---------- Карточки метрик ---------- */
 .finance-metrics {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     gap: 16px;
 }
+.finance-quick-periods { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-5px 2px 16px; color:var(--fin-muted); font-size:.83rem; }
+.finance-quick-periods span { margin-right:4px; font-weight:650; }
+.finance-quick-periods button { min-height:34px; padding:0 12px; border:1px solid var(--fin-line); border-radius:999px; background:#fff; color:var(--fin-muted); font:inherit; font-size:.8rem; font-weight:650; cursor:pointer; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+.finance-quick-periods button:hover { border-color:#b8e2d8; background:#eff9f6; color:var(--fin-teal-dark); }
 .finance-card {
     position: relative;
     overflow: hidden;
