@@ -1,0 +1,154 @@
+@{ ViewData["Title"] = "Экономический анализ"; }
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/econometric.css" asp-append-version="true" />
+<section class="work-heading econometric-heading">
+    <div>
+        <p class="eyebrow">HISOBPRO · АНАЛИТИКА</p>
+        <h1>Экономический анализ</h1>
+        <p>Исследуйте, как один показатель связан с другим, на основе ваших наблюдений.</p>
+    </div>
+    <button id="econometricExport" class="button secondary" type="button">Скачать данные CSV</button>
+</section>
+
+<section id="econometricLogin" class="work-empty hidden">
+    <h2>Войдите в аккаунт</h2>
+    <p>Для сохранения анализа выберите свой бизнес.</p><a class="button primary" asp-controller="Pos" asp-action="Index">Перейти ко входу</a>
+</section>
+
+<p id="econometricMessage" class="message" role="status"></p>
+<div id="econometricContent" class="econometric-layout hidden">
+    <aside class="econometric-controls">
+        <section class="workspace-panel econ-panel">
+            <div class="econ-panel-title">
+                <span class="econ-step">01</span>
+                <div>
+                    <h2>Что будем сравнивать?</h2>
+                    <p>Выберите два показателя и задайте период</p>
+                </div>
+            </div>
+            <label>Бизнес<select id="econBusiness"></select></label>
+            <label>Пример исследования
+                <select id="econPreset">
+                    <option value="custom">Свои показатели</option>
+                    <option value="price-demand">Цена → спрос</option>
+                    <option value="inflation-buying">Инфляция → покупательная способность</option>
+                    <option value="investment-profit">Закупки → операционная прибыль</option>
+                    <option value="salary-productivity">Зарплата → производительность</option>
+                    <option value="currency-cost">Курс валют → стоимость товара</option>
+                </select>
+            </label>
+            <label>Название исследования<input id="econTitle" maxlength="100" placeholder="Например, влияние цены на продажи" /></label>
+            <div class="econ-variable-grid">
+                <label>Фактор X<input id="econXName" maxlength="50" placeholder="Цена" required /></label>
+                <label>Единица X<input id="econXUnit" maxlength="20" placeholder="сомони" /></label>
+                <label>Показатель Y<input id="econYName" maxlength="50" placeholder="Спрос" required /></label>
+                <label>Единица Y<input id="econYUnit" maxlength="20" placeholder="штук" /></label>
+            </div>
+            <p class="econ-tip">Добавьте значения за одинаковые периоды. Для «Цена → спрос» и «Закупки → прибыль» можно загрузить историю HisobPro. Инфляцию, курс валют и зарплаты внесите вручную.</p>
+            <div id="econHistoryImport" class="econ-history-import hidden">
+                <div class="econ-history-heading">
+                    <strong>Данные HisobPro</strong><span>из истории бизнеса</span>
+                </div>
+                <p id="econHistoryDescription"></p>
+                <label id="econHistoryProductWrap" class="econ-history-product hidden">Товар<select id="econHistoryProduct"></select></label>
+                <div class="econ-history-dates">
+                    <label>С даты<input id="econHistoryFrom" type="date"/></label>
+                    <label>По дату<input id="econHistoryTo" type="date"/></label>
+                </div>
+                <button id="econImportHistory" class="button secondary" type="button">Загрузить историю</button>
+                <small id="econHistoryDataNote" class="econ-history-data-note hidden"></small>
+            </div>
+        </section>
+        <section id="econDemoPanel" class="workspace-panel econ-demo-panel">
+            <div class="econ-panel-title">
+                <span class="econ-step">＋</span>
+                <div>
+                    <h2>Нужно больше данных?</h2>
+                    <p>Добавьте отдельный учебный бизнес</p>
+                </div>
+            </div>
+            <p>Создам в базе 12 месяцев демонстрационных продаж, закупок, расходов и остатков. Реальные данные бизнеса останутся без изменений.</p>
+            <button id="econCreateDemo" class="button secondary" type="button">Создать демо-бизнес</button>
+            <small id="econDemoResult" role="status"></small>
+        </section>
+        <section class="workspace-panel econ-panel econ-method">
+            <div class="econ-panel-title">
+                <span class="econ-step">i</span>
+                <div>
+                    <h2>Как читать расчёт?</h2>
+                    <p>Простое объяснение показателей</p>
+                </div>
+            </div>
+            <p><strong>Двигаются вместе?</strong> Показывает, растут ли показатели одновременно или один растёт, когда другой падает.</p>
+            <p><strong>Разница на один шаг.</strong> Показывает, насколько в среднем менялся второй показатель при разнице в одну единицу первого.</p>
+            <p><strong>Насколько подходит линия?</strong> Показывает, насколько прямая линия описывает разброс ваших точек. Это не точность прогноза.</p>
+            <small>Это наблюдаемая связь, а не доказательство причины. На неё могут влиять сезонность, реклама, наличие товара и другие обстоятельства.</small>
+        </section>
+    </aside>
+    <div class="econometric-main">
+        <details class="workspace-panel econ-guide" open>
+            <summary><span><strong>Как провести исследование</strong><small>Пошаговая инструкция простыми словами</small></span><b aria-hidden="true">⌄</b></summary>
+            <div class="econ-guide-content">
+                <ol>
+                    <li><strong>Выберите пример.</strong> Например, «Цена → спрос».</li>
+                    <li><strong>Загрузите историю</strong>, если появилась такая кнопка, или внесите данные вручную.</li>
+                    <li><strong>Сравнивайте одинаковые периоды.</strong> Например, цену и число продаж за один и тот же месяц. Для осмысленного вывода желательно иметь 8–12 и более периодов.</li>
+                    <li><strong>Читайте зелёный вывод и диаграмму.</strong> Каждая точка — один период; линия показывает общее направление.</li>
+                </ol>
+                <p>Расчёт начинается с 3 пар, но на малом числе наблюдений результат легко меняется из-за одной точки.</p>
+            </div>
+        </details>
+        <section class="workspace-panel econ-data-panel">
+            <div class="econ-section-heading">
+                <div class="econ-panel-title"><span class="econ-step">02</span>
+                    <div>
+                        <h2>Данные по периодам</h2>
+                        <p>Одна строка — один период с обоими значениями.</p>
+                    </div>
+                </div>
+                <button id="econAddRow" class="button secondary" type="button">＋ Добавить строку</button>
+            </div>
+            <div class="workspace-table-wrap econ-table-wrap">
+                <table class="workspace-table econ-table">
+                    <thead>
+                    <tr>
+                        <th>Период / заметка</th>
+                        <th id="econXHeader">Фактор X</th>
+                        <th id="econYHeader">Показатель Y</th>
+                        <th></th>
+                    </tr>
+                    </thead><tbody id="econRows"></tbody>
+                </table>
+            </div>
+            <div class="econ-data-footer">
+                <span id="econObservationCount">0 наблюдений</span>
+                <button id="econClear" class="econ-text-button" type="button">Очистить таблицу</button>
+            </div>
+        </section>
+        <div class="econ-results-heading">
+            <div>
+                <p class="eyebrow">РЕЗУЛЬТАТЫ</p>
+                <h2 id="econResultTitle">Добавьте наблюдения</h2>
+            </div>
+            <span id="econStatus" class="econ-status">Ожидаются данные</span>
+        </div>
+        <section id="econMetrics" class="econ-metrics">
+            <article><span>Насколько показатели движутся вместе</span><strong id="econCorrelation">—</strong><small id="econCorrelationText">От почти не связаны до движутся очень похоже</small></article>
+            <article><span>Если X отличается на 1 единицу</span><strong id="econSlope">—</strong><small id="econSlopeText">Средняя разница Y в ваших наблюдениях</small></article>
+            <article><span>Насколько линия описывает данные</span><strong id="econR2">—</strong><small>Какая доля разброса Y укладывается в линию</small></article>
+            <article><span>Изменение Y при изменении X на 1%</span><strong id="econElasticity">—</strong><small id="econElasticityText">Считается, если оба показателя положительные</small></article>
+        </section>
+        <section id="econPlainResult" class="econ-plain-result" aria-live="polite"><div><span class="econ-result-icon" aria-hidden="true">i</span><strong>Что видно по вашим данным?</strong></div><p id="econPlainText">Добавьте пары значений за одинаковые периоды — я объясню результат обычными словами.</p><small id="econPlainCaveat">Расчёт показывает, совпадали ли изменения показателей. Он сам по себе не доказывает, что один показатель вызвал другой.</small></section>
+        <section class="workspace-panel econ-chart-panel">
+            <div class="econ-chart-heading">
+                <div>
+                    <h2>Диаграмма наблюдений</h2>
+                    <p>Каждая точка — один период. Линия показывает общее направление данных, а не будущий прогноз.</p></div>
+                <div class="econ-chart-legend"><span><i></i>Ваши периоды</span><span><i></i>Общее направление</span></div></div>
+            <div class="econ-chart-wrap"><svg id="econChart" viewBox="0 0 800 330" role="img" aria-label="Диаграмма связи показателей"></svg></div>
+            <details class="econ-formula"><summary>Показать математическую формулу</summary><p id="econEquation">Формула появится после расчёта.</p><small>Это прямая, которая проходит ближе всего ко всем точкам. Она кратко описывает данные, но не объясняет причину изменений.</small></details>
+        </section>
+        <p class="econ-storage-note">Черновик исследования автоматически сохраняется в этом браузере на выбранном устройстве.</p>
+    </div>
+</div>
+<script src="~/js/econometric.js" asp-append-version="true" defer></script>

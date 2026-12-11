@@ -76,19 +76,37 @@
         <div id="salesWorkspace">
         <div class="pos-columns">
             <section class="pos-panel catalog-panel">
-                <div class="section-heading"><h2>Товары</h2><div class="heading-actions"><span id="productCount" class="muted"></span><button id="toggleProductForm" class="button secondary hidden" type="button">Новый товар</button></div></div>
+                <div class="section-heading">
+                    <h2>Товары</h2>
+                    <div class="heading-actions">
+                        <span id="productCount" class="muted"></span>
+                        <button id="toggleProductForm" class="button secondary hidden" type="button">Новый товар</button>
+                    </div>
+                </div>
                 <form id="productForm" class="product-form hidden">
                     <label class="field">Название<input id="productName" maxlength="200" required /></label>
                     <label class="field">SKU<input id="productSku" maxlength="64" required /></label>
                     <label class="field">Штрихкод<input id="productBarcode" maxlength="64" /></label>
-                    <div class="field category-field"><label for="productCategory">Категория</label><div class="category-picker"><select id="productCategory"><option value="">Без категории</option></select><button id="addCategoryButton" class="button quiet" type="button">＋ Создать</button></div></div>
-                    <div id="categoryForm" class="category-create-form hidden"><label class="field">Название категории<input id="newCategoryName" maxlength="100" required /></label><button id="saveCategory" class="button secondary" type="button">Добавить категорию</button><button id="cancelCategory" class="button quiet" type="button">Отмена</button></div>
+                    <div class="field category-field">
+                        <label for="productCategory">Категория</label>
+                        <div class="category-picker">
+                            <select id="productCategory">
+                                <option value="">Без категории</option>
+                            </select>
+                            <button id="addCategoryButton" class="button quiet" type="button">Создать</button>
+                        </div>
+                    </div>
+                    <div id="categoryForm" class="category-create-form hidden">
+                        <label class="field">Название категории<input id="newCategoryName" maxlength="100" required/></label>
+                        <button id="saveCategory" class="button secondary" type="button">Добавить категорию</button>
+                        <button id="cancelCategory" class="button quiet" type="button">Отмена</button>
+                    </div>
                     <label class="field">Закупочная цена<input id="purchasePrice" type="number" min="0" step="0.01" required /></label>
                     <label class="field">Цена продажи<input id="salePrice" type="number" min="0" step="0.01" required /></label>
                     <label class="field">Минимальный остаток<input id="minimumStock" type="number" min="0" step="0.001" value="0" /></label>
                     <label class="field">Начальный остаток<input id="initialStock" type="number" min="0" step="0.001" value="0" /></label>
                     <div class="product-form-actions">
-                        <button class="button primary" type="submit">Сохранить товар</button>
+                        <button id="saveProduct" class="button primary" type="submit">Сохранить товар</button>
                         <button id="cancelProductForm" class="button quiet" type="button">Отмена</button>
                     </div>
                     <p id="productFormMessage" class="message" role="status"></p>

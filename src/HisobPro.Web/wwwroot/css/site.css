@@ -213,6 +213,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     border-right:1px solid #e8edf1; 
     color:#213047; 
     box-shadow:5px 0 22px rgb(24 42 59 / 2%); 
+    overflow-y:auto;
 }
 .brand,.brand:hover { 
     color:#18263b; 
