@@ -46,6 +46,10 @@ public sealed class BusinessesController(ApplicationDbContext db, TenantAccessSe
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 160 ||
             !IsCurrencyCode(request.CurrencyCode))
             return BadRequest(new { error = "Provide a business name and a three-letter currency code." });
+        if (request.InitialBalance < 0 || request.InitialBalance > 9999999999999999.99m ||
+            decimal.Round(request.InitialBalance, 2) != request.InitialBalance ||
+            request.InitialBalanceLocation is not ("Cash" or "Bank"))
+            return BadRequest(new { error = "Укажите начальную сумму не меньше нуля, не более двух знаков после запятой и выберите кассу или банк." });
 
         var userId = CurrentUserId();
         var business = new Business
@@ -54,7 +58,9 @@ public sealed class BusinessesController(ApplicationDbContext db, TenantAccessSe
             OwnerId = userId,
             Address = CleanOptional(request.Address, 300),
             PhoneNumber = CleanOptional(request.PhoneNumber, 32),
-            CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant()
+            CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant(),
+            InitialCashBalance = request.InitialBalanceLocation == "Cash" ? request.InitialBalance : 0m,
+            InitialBankBalance = request.InitialBalanceLocation == "Bank" ? request.InitialBalance : 0m
         };
         var inviteCode = GenerateInviteCode();
         business.InviteCodeHash = InviteHasher.HashPassword(business, inviteCode);
@@ -162,7 +168,8 @@ public sealed class BusinessesController(ApplicationDbContext db, TenantAccessSe
         string.IsNullOrWhiteSpace(value) ? null : value.Trim()[..Math.Min(value.Trim().Length, maxLength)];
 }
 
-public sealed record CreateBusinessRequest(string Name, string CurrencyCode = "TJS", string? Address = null, string? PhoneNumber = null);
+public sealed record CreateBusinessRequest(string Name, string CurrencyCode = "TJS", string? Address = null,
+    string? PhoneNumber = null, decimal InitialBalance = 0m, string InitialBalanceLocation = "Bank");
 public sealed record JoinBusinessRequest(Guid BusinessId, string InviteCode);
 public sealed record BusinessSummary(Guid Id, string Name, string CurrencyCode, BusinessRole Role);
 public sealed record CreatedBusinessResponse(Guid Id, string Name, string CurrencyCode, Guid MainBranchId,

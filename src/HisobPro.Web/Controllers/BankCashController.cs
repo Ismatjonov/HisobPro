@@ -1,5 +1,6 @@
 using System.Data;
 using System.Security.Claims;
+using HisobPro.Domain.Emuns;
 using HisobPro.Domain.Entities;
 using HisobPro.Infrastructure.Data;
 using HisobPro.Web.Services;
@@ -19,6 +20,10 @@ public sealed class BankCashController(ApplicationDbContext db, TenantAccessServ
         [FromQuery] Guid? branchId, CancellationToken ct)
     {
         if (!await access.CanViewFinanceAsync(User, businessId, branchId, ct)) return Forbid();
+        var business = await db.Businesses.AsNoTracking().Where(x => x.Id == businessId && x.IsActive)
+            .Select(x => new { x.CreatedAt, x.CurrencyCode, x.InitialCashBalance, x.InitialBankBalance })
+            .SingleOrDefaultAsync(ct);
+        if (business is null) return NotFound();
         var end = to ?? DateOnly.FromDateTime(DateTime.UtcNow);
         var start = from ?? end.AddDays(-29);
         if (start > end || start < end.AddYears(-10) || end > DateOnly.FromDateTime(DateTime.UtcNow))
@@ -41,6 +46,20 @@ public sealed class BankCashController(ApplicationDbContext db, TenantAccessServ
         var expenseRows = await expensesQuery.Select(x => new CashflowEntry(x.Id, x.CreatedAt, "Outgoing",
             x.PaymentMethod, x.Amount, x.CurrencyCode, $"Расход · {x.Category}", x.Description)).ToListAsync(ct);
         rows.AddRange(expenseRows);
+
+        var mainBranchId = await db.Branches.AsNoTracking()
+            .Where(x => x.BusinessId == businessId && x.IsActive && x.Type == BranchType.Retail)
+            .OrderBy(x => x.CreatedAt).Select(x => (Guid?)x.Id).FirstOrDefaultAsync(ct);
+        var openingBalanceAppliesToBranch = !branchId.HasValue || branchId == mainBranchId;
+        if (openingBalanceAppliesToBranch && business.CreatedAt >= fromUtc && business.CreatedAt < untilUtc)
+        {
+            if (business.InitialCashBalance > 0)
+                rows.Add(new CashflowEntry(businessId, business.CreatedAt, "Opening", "Cash",
+                    business.InitialCashBalance, business.CurrencyCode, "Начальный остаток", "Касса"));
+            if (business.InitialBankBalance > 0)
+                rows.Add(new CashflowEntry(businessId, business.CreatedAt, "Opening", "Bank",
+                    business.InitialBankBalance, business.CurrencyCode, "Начальный остаток", "Банк"));
+        }
         rows = rows.OrderByDescending(x => x.Date).ToList();
 
         // Current balances use the complete transaction history, independent of the selected period.
@@ -57,8 +76,8 @@ public sealed class BankCashController(ApplicationDbContext db, TenantAccessServ
         if (branchId.HasValue) allExpenses = allExpenses.Where(x => x.BranchId == branchId.Value);
         var cashExpenses = await allExpenses.Where(x => x.PaymentMethod == "Cash").SumAsync(x => (decimal?)x.Amount, ct) ?? 0m;
         var bankExpenses = await allExpenses.Where(x => x.PaymentMethod != "Cash").SumAsync(x => (decimal?)x.Amount, ct) ?? 0m;
-        var cashBalance = cashIn - cashOut - cashExpenses;
-        var bankBalance = bankIn - bankOut - bankExpenses;
+        var cashBalance = (openingBalanceAppliesToBranch ? business.InitialCashBalance : 0m) + cashIn - cashOut - cashExpenses;
+        var bankBalance = (openingBalanceAppliesToBranch ? business.InitialBankBalance : 0m) + bankIn - bankOut - bankExpenses;
         var unpaidQuery = db.Purchases.AsNoTracking().Where(x => x.BusinessId == businessId &&
             x.Total > (x.Payments.Sum(p => (decimal?)p.Amount) ?? 0m));
         if (branchId.HasValue) unpaidQuery = unpaidQuery.Where(x => x.BranchId == branchId.Value);

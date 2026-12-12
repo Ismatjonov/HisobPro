@@ -32,6 +32,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        modelBuilder.Entity<Business>(entity =>
+        {
+            entity.Property(x => x.InitialCashBalance).HasPrecision(18, 2);
+            entity.Property(x => x.InitialBankBalance).HasPrecision(18, 2);
+        });
         modelBuilder.Entity<Expense>(entity =>
         {
             entity.Property(x => x.Category).HasMaxLength(80).IsRequired();

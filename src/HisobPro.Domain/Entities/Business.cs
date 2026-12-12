@@ -9,6 +9,8 @@ public class Business : BaseEntity
     public string? Address { get; set; }
     public string? PhoneNumber { get; set; }
     public string CurrencyCode { get; set; } = "TJS";
+    public decimal InitialCashBalance { get; set; }
+    public decimal InitialBankBalance { get; set; }
     public string? InviteCodeHash { get; set; }
     public DateTimeOffset? InviteCodeExpiresAt { get; set; }
     public bool IsActive { get; set; } = true;

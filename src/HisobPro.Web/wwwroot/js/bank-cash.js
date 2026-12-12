@@ -28,19 +28,22 @@
         $("cashflowAmount").value = Number(purchase.selectedOptions[0]?.dataset.remaining || 0).toFixed(2);
         $("cashflowPayButton").disabled = !data.unpaidPurchases.length;
         const rows = $("cashflowRows"); rows.replaceChildren();
-        const method = { Cash: "Наличные", Card: "Банк / карта", Transfer: "Перевод" };
+        const method = { Cash: "Наличные", Bank: "Банк", Card: "Банк / карта", Transfer: "Перевод" };
         for (const item of data.entries) {
             const tr = document.createElement("tr");
             const date = new Date(item.date);
-            const values = [date.toLocaleDateString("ru-RU"), item.direction === "Incoming" ? "Поступление" : "Выплата", `${item.sourceType} · ${item.sourceReference}`, method[item.method] || item.method, `${item.direction === "Incoming" ? "+" : "−"}${money(item.amount)}`];
+            const isOpening = item.direction === "Opening";
+            const isIncoming = item.direction === "Incoming" || isOpening;
+            const operationLabel = isOpening ? "Начальный остаток" : isIncoming ? "Поступление" : "Выплата";
+            const values = [date.toLocaleDateString("ru-RU"), operationLabel, `${item.sourceType} · ${item.sourceReference}`, method[item.method] || item.method, `${isIncoming ? "+" : "−"}${money(item.amount)}`];
             values.forEach((value, index) => {
                 const td = document.createElement("td");
                 td.textContent = value;
                 if (index === 0) { td.className = "cashflow-date"; td.title = date.toLocaleString("ru-RU"); td.textContent = `${values[0]} · ${date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`; }
-                if (index === 1) { td.className = `cashflow-operation ${item.direction === "Incoming" ? "is-incoming" : "is-outgoing"}`; }
+                if (index === 1) { td.className = `cashflow-operation ${isIncoming ? "is-incoming" : "is-outgoing"}`; }
                 if (index === 2) { td.className = "cashflow-reference"; }
                 if (index === 3) { td.className = "cashflow-method-cell"; }
-                if (index === 4) { td.className = `cashflow-amount ${item.direction === "Incoming" ? "cashflow-positive" : "cashflow-negative"}`; }
+                if (index === 4) { td.className = `cashflow-amount ${isIncoming ? "cashflow-positive" : "cashflow-negative"}`; }
                 tr.append(td);
             });
             rows.append(tr);

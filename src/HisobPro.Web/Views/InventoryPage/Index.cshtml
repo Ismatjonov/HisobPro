@@ -6,7 +6,11 @@
 <link rel="stylesheet" href="~/css/inventory.css" asp-append-version="true" />
 <div class="inventory-shell">
     <header class="inventory-header">
-        <div><p class="eyebrow">HISOBPRO · ЗАПАСЫ</p><h1>Остатки и операции</h1><p class="muted">Выберите филиал, чтобы проверить остатки. Поступления и перемещения сохраняются в истории.</p></div>
+        <div>
+            <p class="eyebrow">HISOBPRO · ЗАПАСЫ</p>
+            <h1>Остатки и операции</h1>
+            <p class="muted">Выберите филиал, чтобы проверить остатки. Поступления и перемещения сохраняются в истории.</p>
+        </div>
         <a class="button secondary" asp-controller="Pos" asp-action="Index">Открыть кассу</a>
     </header>
     <section class="inventory-panel">
@@ -17,7 +21,10 @@
                     <h2>Новый филиал</h2>
                     <label class="field">Название<input id="branchName" maxlength="160" required /></label>
                     <label class="field">Тип
-                        <select id="branchType"><option value="1">Торговая точка</option><option value="2">Склад</option><option value="3">Центральный склад</option></select>
+                        <select id="branchType"><option value="1">Торговая точка</option>
+                            <option value="2">Склад</option>
+                            <option value="3">Центральный склад</option>
+                        </select>
                     </label>
                     <label class="field">Адрес<input id="branchAddress" maxlength="300" /></label>
                     <label class="field">Телефон<input id="branchPhone" maxlength="32" /></label>
@@ -28,7 +35,12 @@
                     <label class="field">Филиал<select id="memberBranch" required></select></label>
                     <label class="field">Сотрудник<select id="memberUser" required></select></label>
                     <label class="field">Роль
-                        <select id="memberBranchRole"><option value="1">Руководитель филиала</option><option value="2">Кассир</option><option value="3">Кладовщик</option><option value="4">Оператор продаж</option></select>
+                        <select id="memberBranchRole">
+                            <option value="1">Руководитель филиала</option>
+                            <option value="2">Кассир</option>
+                            <option value="3">Кладовщик</option>
+                            <option value="4">Оператор продаж</option>
+                        </select>
                     </label>
                     <button class="button secondary" type="submit">Назначить роль</button>
                 </form>

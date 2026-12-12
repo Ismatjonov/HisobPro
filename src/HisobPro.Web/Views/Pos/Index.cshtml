@@ -52,12 +52,22 @@
 
     <section id="businessSetup" class="pos-panel hidden">
         <h2>Создать бизнес</h2>
-        <p class="muted">Создайте рабочее пространство. Будет добавлен главный филиал.</p>
-        <form id="businessForm" class="inline-form">
+        <p class="muted">Создайте рабочее пространство, укажите стартовый остаток и выберите, где находятся деньги.</p>
+        <form id="businessForm" class="inline-form business-setup-form">
             <label class="field">Название бизнеса<input id="businessName" maxlength="160" required /></label>
             <label class="field">Валюта
-                <select id="businessCurrency"><option value="TJS">TJS · сомони</option><option value="RUB">RUB · рубль</option><option value="USD">USD · доллар</option></select>
+                <select id="businessCurrency"><option value="TJS">TJS · сомони</option>
+                    <option value="RUB">RUB · рубль</option>
+                    <option value="USD">USD · доллар</option></select>
             </label>
+            <label class="field">Деньги на начало работы<input id="businessInitialBalance" type="number" min="0" max="9999999999999999.99" step="0.01" value="0" inputmode="decimal" /></label>
+            <label class="field">Где находятся деньги
+                <select id="businessInitialBalanceLocation">
+                    <option value="Bank" selected>В банке</option>
+                    <option value="Cash">В кассе</option>
+                </select>
+            </label>
+            <p class="business-opening-note">Укажите сумму, которая уже есть до начала работы. Она попадёт в начальный баланс, а не в выручку. Если денег пока нет, оставьте 0.</p>
             <button class="button primary" type="submit">Создать бизнес</button>
         </form>
         <p id="businessMessage" class="message" role="status"></p>

@@ -483,7 +483,12 @@
         try {
             const created = await api("/api/businesses", {
                 method: "POST",
-                body: JSON.stringify({ name: $("businessName").value.trim(), currencyCode: $("businessCurrency").value })
+                body: JSON.stringify({
+                    name: $("businessName").value.trim(),
+                    currencyCode: $("businessCurrency").value,
+                    initialBalance: Number($("businessInitialBalance").value || 0),
+                    initialBalanceLocation: $("businessInitialBalanceLocation").value
+                })
             });
             const inviteNotice = $("inviteNotice");
             inviteNotice.textContent = `Бизнес создан. Код приглашения: ${created.inviteCode}. Он действует до ${new Date(created.inviteCodeExpiresAt).toLocaleString("ru-RU")}. Сохраните код сейчас — повторно он не отображается.`;
